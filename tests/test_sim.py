@@ -119,6 +119,13 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(decoded.split("\n")[0], msg.decode("latin1"))
         self.assertEqual(len(decoded.split("\n")), 25)
 
+    def test_boot_menu_marker_missed(self):
+        self.assertEqual(sim["boot_action"]("", selected=True, guest_booting=True), "booting")
+        self.assertEqual(sim["boot_action"]("", selected=False, guest_booting=True), "wait")
+        self.assertEqual(sim["boot_action"]("", selected=True, guest_booting=False), "wait")
+        self.assertEqual(sim["boot_action"]("PLATFORM:BB10DevAlpha", selected=True, guest_booting=True), "wrong")
+        self.assertEqual(sim["boot_action"]("PLATFORM:BB10Classic720x720", selected=True, guest_booting=True), "done")
+
     def test_ppm_to_png(self):
         pixels = bytes([255, 0, 0, 0, 255, 0, 0, 0, 255, 10, 20, 30])
         png, size = sim["ppm_to_png"](b"P6\n2 2\n255\n" + pixels)

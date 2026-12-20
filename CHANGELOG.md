@@ -6,6 +6,7 @@
 
 ### Unreleased
 
+- Fix unnecessary KVM startup delay when the transient VGA Classic marker is missed after menu selection, and record Docker Engine live acceptance.
 - Add loopback-only live acceptance for all four templates, and record Fedora KVM results in S2.
 - Support an explicit rootless Podman backend on Fedora with correctly labeled bind mounts and matching host UID. Fully qualify the pinned Debian base image name.
 
@@ -45,6 +46,7 @@
 
 ### 未发布
 
+- 修复 KVM 发出 Classic 选型后漏读瞬时 VGA 标记造成的等待，补充 Docker Engine 实测。
 - 新增四种模板的回环虚拟机验收脚本，S2 记录 Fedora KVM 实测。
 - 支持 Fedora rootless Podman 后端，正确设置挂载目录标签并保留宿主 UID。Debian 基础镜像使用完整注册表名称。
 

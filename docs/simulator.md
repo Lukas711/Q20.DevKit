@@ -31,7 +31,7 @@ docker rm "$cid"
 sudo apt-get install -y libc6-i386 lib32stdc++6 lib32z1 qemu-utils
 ```
 
-Set `BB10_NDK` and `BB10_JRE` following [Build](build.md#english), then run `./q20 doctor`. The VM lives outside the repo in `~/bb10-sim` by default. Override `Q20_SIM_HOME` with a dedicated path using letters, digits, dots, slashes, underscores and hyphens. S1 lacked `/dev/kvm`; [S2](../evidence/simulator-v1.3.0.md#english) later confirmed `Q20_SIM_ACCEL=kvm` on Fedora. Do not assume TCG snapshots transfer to KVM.
+Set `BB10_NDK` and `BB10_JRE` following [Build](build.md#english), then run `./q20 doctor`. The VM lives outside the repo in `~/bb10-sim` by default. Override `Q20_SIM_HOME` with a dedicated path using letters, digits, dots, slashes, underscores and hyphens. S1 lacked `/dev/kvm`; [S2](../evidence/simulator-v1.3.0.md#english) later confirmed `Q20_SIM_ACCEL=kvm` on Fedora with Docker and Podman. Do not assume TCG snapshots transfer to KVM.
 
 ### Container engine on Fedora
 
@@ -57,7 +57,7 @@ python3 simulator/q20sim.py start
 python3 simulator/q20sim.py wait --timeout 2400 && python3 simulator/q20sim.py save classic_ready
 ```
 
-The `ready` field from `doctor` reports prerequisite checks. Confirm `./q20 doctor` also shows `deploy: true` before starting. Deployment is ready when `wait` returns `ready: true` for `Classic [720x720]` and a 10.3.1 OS. The default 480 seconds can expire during a software boot, so this example allows 2400 seconds. On timeout inspect `status` and repeat `wait`, then `save classic_ready` once ready. Saving leaves the VM running.
+The `ready` field from `doctor` reports prerequisite checks. Confirm `./q20 doctor` also shows `deploy: true` before starting. Deployment is ready when `wait` returns `ready: true` for `Classic [720x720]` and a 10.3.1 OS. With a fast KVM boot, start can report profile=unconfirmed after sending the Classic menu selection and seeing startup services. Continue with wait for the actual profile. The default 480 seconds can expire during a software boot, so this example allows 2400 seconds. On timeout inspect `status` and repeat `wait`, then `save classic_ready` once ready. Saving leaves the VM running.
 
 `setup` checks the SHA-256 pins in `simulator/pins.json` for qemus/qemu-vmvga v1.03 and DXVK native 2.7.1. It applies the one-byte PCnet `BCR18.DWIO` fix, verifies the patched hash, extracts DXVK under `usr/lib/`, builds `q20sim-runtime:vmvga-1.03` from `simulator/Dockerfile` and converts the disk to qcow2. `knownImage` compares only `BlackBerry10Simulator-s001.vmdk`. A mismatch does not block conversion. See [component notices](../THIRD_PARTY_NOTICES.md#english).
 
@@ -125,7 +125,9 @@ Invoke `python3 "$Q20_DEVKIT/simulator/q20sim.py"` with one of these commands.
 
 ### Observed timings
 
-Ubuntu 24.04 x86_64, four vCPUs, 15 GB RAM, TCG without KVM or GPU. The earlier manual runs are controls. See [S1](../evidence/simulator.md#english) for individual measurements.
+S2 also measured KVM on Fedora with Docker and Podman: deployment readiness in approximately 2.5–3 minutes from a fresh boot, and snapshot wait around 0.4 s (after starting the container). See [S2](../evidence/simulator-v1.3.0.md#english).
+
+S1 host: Ubuntu 24.04 x86_64, four vCPUs, 15 GB RAM, TCG without KVM or GPU. The earlier manual runs are controls. See [S1](../evidence/simulator.md#english) for individual measurements.
 
 | Stage | Tool | Earlier manual run |
 |---|---|---|
@@ -187,7 +189,7 @@ docker rm "$cid"
 sudo apt-get install -y libc6-i386 lib32stdc++6 lib32z1 qemu-utils
 ```
 
-完成后设置 `BB10_NDK`、`BB10_JRE` 并运行 `./q20 doctor`。模拟器数据默认保存在仓库外的 `~/bb10-sim`，可通过环境变量 `Q20_SIM_HOME` 修改。S1 主机无 `/dev/kvm`，[S2](../evidence/simulator-v1.3.0.md#简体中文)已在 Fedora 通过 `Q20_SIM_ACCEL=kvm` 运行验收。TCG 和 KVM 快照分别保存。
+完成后设置 `BB10_NDK`、`BB10_JRE` 并运行 `./q20 doctor`。模拟器数据默认保存在仓库外的 `~/bb10-sim`，可通过环境变量 `Q20_SIM_HOME` 修改。S1 主机无 `/dev/kvm`，[S2](../evidence/simulator-v1.3.0.md#简体中文)已在 Fedora 使用 Docker 和 Podman 通过 `Q20_SIM_ACCEL=kvm` 运行验收。TCG 和 KVM 快照分别保存。
 
 ### Fedora 容器环境
 
@@ -213,7 +215,7 @@ python3 simulator/q20sim.py start
 python3 simulator/q20sim.py wait --timeout 2400 && python3 simulator/q20sim.py save classic_ready
 ```
 
-`doctor` 的 `ready` 只代表前置检查通过。启动前还要核对 `./q20 doctor` 的 `deploy: true`。`wait` 返回 `ready: true`、`model: Classic [720x720]` 和 10.3.1 系列系统版本才表示部署接口就绪。默认等待 480 秒，冷启动示例给 2400 秒。超时后用 `status` 查看进展，重跑 `wait`，成功后再 `save classic_ready`。保存后虚拟机仍在运行。
+`doctor` 的 `ready` 只代表前置检查通过。启动前还要核对 `./q20 doctor` 的 `deploy: true`。`wait` 返回 `ready: true`、`model: Classic [720x720]` 和 10.3.1 系列系统版本才表示部署接口就绪。KVM 快速启动时，若已发送 Classic 选型且串口出现系统服务，start 可提前返回 profile=unconfirmed，继续 wait 核对实际机型。默认等待 480 秒，冷启动示例给 2400 秒。超时后用 `status` 查看进展，重跑 `wait`，成功后再 `save classic_ready`。保存后虚拟机仍在运行。
 
 `setup` 具备幂等性，会按 `simulator/pins.json` 固定校验和执行以下操作：下载 `qemus/qemu-vmvga` v1.03 与 DXVK native 2.7.1 并校验 SHA-256；对 QEMU 二进制应用 1 字节 PCnet `BCR18.DWIO` 修补并校验产物哈希；解压 `usr/lib/` 下的 DXVK 运行库；基于 `simulator/Dockerfile` 构建运行镜像 `q20sim-runtime:vmvga-1.03`；将用户提供的 VMDK 转换为可快照的 `qcow2` 基础盘（仅比对 `BlackBerry10Simulator-s001.vmdk` 哈希作为已知镜像提示，不阻止转换）。相关来源与许可说明见[第三方组件](../THIRD_PARTY_NOTICES.md#简体中文)。
 

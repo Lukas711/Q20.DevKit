@@ -60,9 +60,13 @@ def decode_vga(data):
     return "\n".join(data[r * 160:(r + 1) * 160:2].decode("latin1").rstrip(" \x00") for r in range(25))
 
 
-def boot_action(text):
+def boot_action(text, selected=False, guest_booting=False):
     if "PLATFORM:" in text:
         return "done" if "PLATFORM:" + PLATFORM in text else "wrong"
+    # In a fast KVM boot the VGA platform marker can disappear before
+    # pmemsave reads it. Only hand off after we sent the menu selection.
+    if selected and guest_booting:
+        return "booting"
     if "Please select device type" in text:
         return "choose"
     if "Press [Enter] to select which device" in text:
@@ -567,7 +571,9 @@ def cmd_start(args):
         vga_path = RUN / "vga.bin"
         while time.monotonic() - t0 < 180:
             qmp("pmemsave", {"val": 0xB8000, "size": 4000, "filename": str(vga_path)})
-            act = boot_action(decode_vga(vga_path.read_bytes()))
+            text = decode_vga(vga_path.read_bytes())
+            act = boot_action(text, selected=chosen,
+                              guest_booting=chosen and bool(last_serial_line(("START SERVICE:", "Startup Completed"))))
             if act == "enter" and not entered:
                 send_qcode(qmp, "ret")
                 entered = True
@@ -579,6 +585,10 @@ def cmd_start(args):
                 return {"mode": "cold", "profile": PLATFORM, "seconds": round(time.monotonic() - t0, 1), "next": "wait"}
             elif act == "wrong":
                 raise ValueError("启动了非 Classic 配置，stop 后重新 start")
+            elif act == "booting":
+                return {"mode": "cold", "profile": "unconfirmed",
+                        "seconds": round(time.monotonic() - t0, 1), "next": "wait",
+                        "note": "已发送 Classic 选型，客体启动中；wait 将核对实际机型"}
             time.sleep(0.4)
         require(chosen, "未捕获启动菜单，请 stop 后重试")
         return {"mode": "cold", "profile": "unconfirmed", "seconds": round(time.monotonic() - t0, 1), "next": "wait"}

@@ -17,7 +17,7 @@
 | UNVERIFIED | A fresh live VM run on the release host. Docker is absent and the available local disk identifies a different BB10 version. The SDK and x86 builds passed |
 | UNVERIFIED | New physical Q20 tests for v1.3.0. Prior hardware observations retain their original versions and the corrected Hub caller label awaits a positive hardware retest |
 
-**Follow-up:** [S2](simulator-v1.3.0.md#english) records the later live acceptance on Fedora and changes on main.
+**Follow-up:** [S2](simulator-v1.3.0.md#english) records completed live acceptance on Fedora with Docker and Podman, including a smoke test of the original v1.3.0 archive and a subsequent launcher fix on main.
 
 The source and Skill archives contain simulator/q20sim.py, Dockerfile, pins and tests. Supply an authorized SDK, simulator disk and Docker host. The four distributed examples are unsigned ARM packages. Keep all x86 and probe builds local.
 
@@ -36,6 +36,6 @@ The source and Skill archives contain simulator/q20sim.py, Dockerfile, pins and 
 | UNVERIFIED | 本轮发布主机的虚拟机重新启动验收。本机缺少 Docker，已有本地磁盘标示为其他 BB10 版本。SDK 与 x86 构建已通过 |
 | UNVERIFIED | v1.3.0 新的 Q20 真机测试。既有真机记录保留原版本，修正后的 Hub 来源正例仍待真机复验 |
 
-**后续实测**　[S2](simulator-v1.3.0.md#简体中文)记录 Fedora 虚拟机运行验收及 main 上的修复。
+**后续实测**　[S2](simulator-v1.3.0.md#简体中文)记录已完成的 Fedora Docker、Podman 虚拟机运行验收，包括原始 v1.3.0 归档复验及 main 上的后续启动器修复。
 
 源码与 Skill 归档均包含 simulator/q20sim.py、Dockerfile、pins 和测试。请自行准备有权使用的 SDK、模拟器磁盘与 Docker 主机。发布的四个示例均为未签名 ARM 包。x86 与探针构建仅保留本机。
