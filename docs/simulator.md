@@ -14,7 +14,7 @@ The phone uses an ARM release shared library (`Qnx/Cascades`). Verify its ABI, i
 
 ### Host and files
 
-Allow about 5 GB of disk space, four vCPUs and 8 GB RAM on x86_64 Linux. Install Docker, `qemu-img` (Ubuntu `qemu-utils`), Python 3.9+ and the [BB10 build dependencies](build.md#english). Include the `blackberry-x86-qcc` mkspec, `blackberry-deploy`, `ntox86-gdb` and bundled JRE 1.7.
+Allow about 5 GB of disk space, four vCPUs and 8 GB RAM on x86_64 Linux. Install Docker (or Podman on current main), `qemu-img` (Ubuntu `qemu-utils`), Python 3.9+ and the [BB10 build dependencies](build.md#english). Include the `blackberry-x86-qcc` mkspec, `blackberry-deploy`, `ntox86-gdb` and bundled JRE 1.7.
 
 Supply an authorized Momentics/NDK 10.3.1 installation and `BlackBerry10Simulator.vmdk` for 10.3.1.995 with **all extents in the same directory**. Provide both locally. The kit does not fetch or bundle them. Review the SDK license prompt before use. [S1](../evidence/simulator.md#english) records the observed source and hashes without recommending a distributor. Copy the following directories from an installation or extract them from a trusted SDK image you have permission to use.
 
@@ -31,7 +31,18 @@ docker rm "$cid"
 sudo apt-get install -y libc6-i386 lib32stdc++6 lib32z1 qemu-utils
 ```
 
-Set `BB10_NDK` and `BB10_JRE` following [Build](build.md#english), then run `./q20 doctor`. The VM lives outside the repo in `~/bb10-sim` by default. Override `Q20_SIM_HOME` with a dedicated path using letters, digits, dots, slashes, underscores and hyphens. `Q20_SIM_ACCEL=kvm` was untested because the host lacked `/dev/kvm`. Do not assume TCG snapshots transfer to KVM.
+Set `BB10_NDK` and `BB10_JRE` following [Build](build.md#english), then run `./q20 doctor`. The VM lives outside the repo in `~/bb10-sim` by default. Override `Q20_SIM_HOME` with a dedicated path using letters, digits, dots, slashes, underscores and hyphens. S1 lacked `/dev/kvm`; [S2](../evidence/simulator-v1.3.0.md#english) later confirmed `Q20_SIM_ACCEL=kvm` on Fedora. Do not assume TCG snapshots transfer to KVM.
+
+### Container engine on Fedora
+
+The commands shipped in the v1.3.0 release use Docker. Current main also accepts rootless Podman with `Q20_SIM_ENGINE=podman`. A dedicated simulator directory is required for the private SELinux volume labels. The container uses host networking and preserves the host UID with `--userns=keep-id`. Keep all forwarded ports on loopback. When using Podman, substitute `podman` for `docker` in the SDK extraction examples.
+
+```bash
+export Q20_SIM_ENGINE=podman
+export Q20_SIM_HOME="$HOME/bb10-sim-podman"
+```
+
+Set these variables consistently for setup, start, project commands and stop. Docker remains the default engine. If `engineAccess=false`, check `docker info` or `podman info` in your terminal. Choose a dedicated VM directory for each backend or accelerator to preserve snapshot compatibility.
 
 ### First boot
 
@@ -80,13 +91,23 @@ python3 "$Q20_DEVKIT/simulator/q20sim.py" stop
 
 `tap` maps app coordinates (0–719) to the 816 × 840 frame by adding (48, 48). Pass `--frame` for system UI in full-frame coordinates.
 
+### Template acceptance
+
+After preparing a clean snapshot, generate the four projects with distinct probe ports. In each generated project, start with `q20sim.py run --probe` as above, then execute the matching test case. The script checks the Classic guest and the identity of the x86 probe. The standard case injects a counter tap. The network case expects blocked external HTTPS and a matching error label. The Hub case writes synthetic guest data and verifies repeated publication, valid and conflicting card invocations and returns. Restore a clean snapshot when finished.
+
+```bash
+python3 "$Q20_DEVKIT/tests/accept_sim.py" standard
+```
+
+Use `minimal`, `network` or `hub` for those templates. See [S2](../evidence/simulator-v1.3.0.md#english) for live KVM measurements and limits.
+
 ### Command reference
 
 Invoke `python3 "$Q20_DEVKIT/simulator/q20sim.py"` with one of these commands.
 
 | Command | Directory | Effect |
 |---|---|---|
-| `doctor` | Any | Check Docker, qemu-img, KVM availability, SDK, x86 spec, gdb, runtime, image, disk and snapshots. Inspect `missing` |
+| `doctor` | Any | Check Docker, qemu-img, KVM availability, SDK, x86 spec, gdb, runtime, image, disk and snapshots. Inspect `missing` and `engineAccess` |
 | `setup [--vmdk PATH]` | Any | Prepare runtime and convert the initial disk |
 | `start [--snapshot TAG] [--fresh]` | Any | Cold boot selects Classic via menu 5. **`--fresh` replaces the overlay and destroys all snapshots**. It cannot be combined with `--snapshot` |
 | `wait [--timeout 480]` | Any | Poll `blackberry-deploy -listDeviceInfo`. During the first 1500 s of cold boot defer polling until `Startup Completed` |
@@ -122,7 +143,7 @@ The busy run included concurrent builds and the old five-second JVM polling inte
 ### Limits and troubleshooting
 
 - Snapshot boot cannot restore host DXVK/SVGA3D surfaces. `screendump` and VNC can stay frozen while probes, input, logs and gdb work. For live frames cold boot and leave the container running. Safe Mode restored live frames but was about 20 times slower on TCG.
-- Guest networking uses `restrict=on`. External HTTPS is unavailable. Hub testing reached startup and the initial UI tree only. `wait` rejects other device profiles.
+- Guest networking uses `restrict=on`. External HTTPS is unavailable. S1 checked Hub startup and the initial UI tree. S2 also exercised synthetic guest publication and broker/card return; physical Hub opening remains a hardware check. `wait` rejects other device profiles.
 - Eight of eleven first installs took the ~16 KB mini-package path (9–31 s). Three retried a full BAR after `Failed to extract manifest from device`. One exited with `rc=0` but no `result::` and no installed app. Inspect `build/sim/deploy.log` before retrying `deploy` once. Require the final success token, running process and matching probe. The two earlier failures lacked raw logs.
 - Generic QEMU 8.2 `vmware-svga` stalled at `START SERVICE: screen`. Keep `vmvga,3d=on,vgpu=9`, DXVK and Mesa llvmpipe. The guest PCnet driver expects `BCR18.DWIO` to survive soft reset. Restricted Slirp avoids packet errors.
 - Keep `-accel tcg -cpu Nehalem -smp 1`. `-cpu max` halted at Runlevel 2 and two CPUs crashed early. The five-second menu near 33 s defaults to All-Touch 1280 × 768. `pmemsave` reads VGA text to select 5. Mount the VM home at the same absolute path inside Docker.
@@ -141,13 +162,13 @@ Keep all forwarded ports on `127.0.0.1`. Telnet uses a fixed developer account. 
 
 `simulator/q20sim.py` 提供可选的上机前预检流程：在没有真机或暂未申请设备授权时，于 Docker 内的 QEMU 启动 BB10 10.3.1 Classic 720×720 模拟器，构建生成工程的 x86 调试版并经回环端口复用探针查询。
 
-模拟器运行的是 **x86 调试版 ELF（`Qnx/Elf`）**，真机运行的是 **ARM 发布版共享库（`Qnx/Cascades` `.so`）**。两者在架构、入口类型与编译选项上均不同。模拟器结果等级为 `SIMULATOR-OBSERVED`（见[证据 S1](../evidence/simulator.md#简体中文)），**不是设备证据**，不能验证 ARM ABI、Adreno GPU、真实性能、物理键盘（客体 `slog2` 显示 `physical keyboard is not available`）、光学触控板、工具栏按键、音频、无线电、越狱环境或真机安装行为；Hub/PIM 实际交互也尚未在模拟器验证。
+模拟器运行的是 **x86 调试版 ELF（`Qnx/Elf`）**，真机运行的是 **ARM 发布版共享库（`Qnx/Cascades` `.so`）**。两者在架构、入口类型与编译选项上均不同。模拟器结果等级为 `SIMULATOR-OBSERVED`（见[证据 S1](../evidence/simulator.md#简体中文)），**不是设备证据**，不能验证 ARM ABI、Adreno GPU、真实性能、物理键盘（客体 `slog2` 显示 `physical keyboard is not available`）、光学触控板、工具栏按键、音频、无线电、越狱环境或真机安装行为；S2 已在客体完成合成 Hub 发布和程序内卡片调用，真实手机 Hub 打开仍需单独验收。
 
 `build/sim/*.x86.bar` 仅限模拟器使用，**禁止交付或安装到 Q20 真机**。正式交付路径始终是工程根目录的 `./q20 build` 与 `./q20 test`。
 
 ### 准备
 
-宿主机需求：x86_64 Linux、Docker、`qemu-img`（Ubuntu 包 `qemu-utils`）、Python 3.9+，以及按[构建](build.md#简体中文)准备好的 BB10 NDK（需包含 `blackberry-x86-qcc` mkspec、`blackberry-deploy`、`ntox86-gdb`）和随附 JRE 1.7。建议预留约 5 GB 磁盘、4 vCPU 与 8 GB 内存。
+宿主机需求：x86_64 Linux、Docker（当前 main 也支持 Podman）、`qemu-img`（Ubuntu 包 `qemu-utils`）、Python 3.9+，以及按[构建](build.md#简体中文)准备好的 BB10 NDK（需包含 `blackberry-x86-qcc` mkspec、`blackberry-deploy`、`ntox86-gdb`）和随附 JRE 1.7。建议预留约 5 GB 磁盘、4 vCPU 与 8 GB 内存。
 
 工具包**不包含、也不自动下载** BB10 SDK 或模拟器磁盘镜像，需由用户自行提供 10.3.1.995 的 `BlackBerry10Simulator.vmdk`（及同目录全部 extent 文件）。
 
@@ -166,7 +187,18 @@ docker rm "$cid"
 sudo apt-get install -y libc6-i386 lib32stdc++6 lib32z1 qemu-utils
 ```
 
-完成后设置 `BB10_NDK`、`BB10_JRE` 并运行 `./q20 doctor`。模拟器数据默认保存在仓库外的 `~/bb10-sim`，可通过环境变量 `Q20_SIM_HOME` 修改。`Q20_SIM_ACCEL=kvm` 可尝试启用 KVM，但在无 `/dev/kvm` 的测试主机上未验证，且不应假设 TCG 保存的快照能直接由 KVM 加载。
+完成后设置 `BB10_NDK`、`BB10_JRE` 并运行 `./q20 doctor`。模拟器数据默认保存在仓库外的 `~/bb10-sim`，可通过环境变量 `Q20_SIM_HOME` 修改。S1 主机无 `/dev/kvm`，[S2](../evidence/simulator-v1.3.0.md#简体中文)已在 Fedora 通过 `Q20_SIM_ACCEL=kvm` 运行验收。TCG 和 KVM 快照分别保存。
+
+### Fedora 容器环境
+
+v1.3.0 发布包使用 Docker，当前 main 也支持 rootless Podman（`Q20_SIM_ENGINE=podman`）。请为模拟器选择独立目录，Podman 会为挂载目录设置私有 SELinux 标签。容器使用主机网络及 `--userns=keep-id` 保留宿主 UID，转发端口仍仅绑定回环地址。若用 Podman 提取 SDK，上面的提取命令可将 `docker` 换为 `podman`。
+
+```bash
+export Q20_SIM_ENGINE=podman
+export Q20_SIM_HOME="$HOME/bb10-sim-podman"
+```
+
+setup、start、工程命令与 stop 均使用同一组变量。Docker 仍为默认。若 `engineAccess=false`，先在终端检查 `docker info` 或 `podman info`。不同容器后端或加速器使用独立目录以保留快照兼容性。
 
 ### 一次性搭建
 
@@ -215,11 +247,21 @@ python3 "$Q20_DEVKIT/simulator/q20sim.py" stop
 
 `tap` 默认使用应用坐标（0–719），工具会自动加上 `(48, 48)` 偏移映射到 816×840 整帧；操作权限弹窗等系统界面时传 `--frame` 直接使用整帧坐标。
 
+### 模板验收
+
+准备干净快照后，使用不同探针端口生成四种工程。在各工程根目录按上文执行 `q20sim.py run --probe`，再运行对应验收用例。脚本核对 Classic 客体和 x86 探针身份。standard 模拟点击计数按钮；network 检查受限外网条件下的预期错误和界面反馈；hub 写入合成客体数据，验证重复发布、合法及冲突卡片调用与返回。结束可恢复干净快照。
+
+```bash
+python3 "$Q20_DEVKIT/tests/accept_sim.py" standard
+```
+
+其余模板使用 `minimal`、`network` 或 `hub`。KVM 实测与边界见 [S2](../evidence/simulator-v1.3.0.md#简体中文)。
+
 ### 命令表
 
 | 命令 | 作用域 | 行为 |
 |---|---|---|
-| `doctor` | 任意目录 | 检查 Docker、`qemu-img`、KVM、SDK、x86 mkspec、`ntox86-gdb`、运行库、镜像、磁盘与快照，查看 `missing` 字段 |
+| `doctor` | 任意目录 | 检查 Docker、`qemu-img`、KVM、SDK、x86 mkspec、`ntox86-gdb`、运行库、镜像、磁盘与快照，查看 `missing` 和 `engineAccess` 字段 |
 | `setup [--vmdk PATH]` | 任意目录 | 下载校验 QEMU/DXVK、修补 PCnet、构建运行镜像、转换 VMDK 为 `qcow2` |
 | `start [--snapshot TAG] [--fresh]` | 任意目录 | 启动容器；冷启动读取 VGA 文本缓冲并自动选菜单 `5`（Classic 720×720）；`--fresh` 重建叠加盘并清空快照，不能与 `--snapshot` 同用 |
 | `wait [--timeout 480]` | 任意目录 | 等待 `blackberry-deploy -listDeviceInfo` 返回 `Classic [720x720]`；冷启动未达 `Startup Completed` 前（1500 s 内）跳过高频轮询 |
@@ -259,7 +301,7 @@ python3 "$Q20_DEVKIT/simulator/q20sim.py" stop
 
 - **快照冷启动后截图冻结**：`qemu-vmvga` 的 `savevm`/`loadvm` 不会跨冷进程序列化宿主机 DXVK/SVGA3D 表面表。快照冷启动后，客体逻辑、探针、输入注入、日志与 `gdb` 均正常，但 `screendump`/VNC 停留在快照前画面。需要实时截屏时请冷启动并保持容器常驻。
 - **无外网访问**：`-netdev user` 启用了 `restrict=on`，客体无法访问外部网络，`network` 模板的 HTTPS 请求无法在模拟器中联调成功。
-- **外设与服务边界**：未模拟光学触控板与工具栏按键，客体 `slog2` 报告物理键盘不可用；`hub` 模板仅验证启动与 UI 树，未验证真实发布与卡片调用。
+- **外设与服务边界**：未模拟光学触控板与工具栏按键，客体 `slog2` 报告物理键盘不可用；`hub` 模板仅验证启动与 UI 树，S1 未验证发布及卡片调用；S2 已在虚拟机验证合成数据发布与卡片调用。
 - **Safe Mode 备选已放弃**：Safe Mode 在快照冷启动后可保持画面更新，但纯 TCG 启动慢约 20 倍，不适合日常迭代。
 - **首次安装存在两条路径且偶发静默退出**：`blackberry-deploy` 安装新包时存在两条路径——快路径发送约 16 KB mini 包（9–31 s，`result::success`）；回退路径在 `Failed to extract manifest from device` 后重发完整 BAR。在 11 次复测首装中（快照机 7 次、洁净冷启动机 4 次），快路径 8 次全部成功，回退路径 3 次中有 1 次（`SimCheck`）在处理完整包后无任何 `result::` 行并以 `rc=0` 静默退出（`listInstalledApps` 确认未安装），重跑一次 `deploy` 后成功。早先 `SimCheck` 与 `NetCheck` 的两次 `installApp 未确认成功 (rc=0)` 当时未保留原始输出，现在工具已按最后一条 `result::` 判定并把原始回执写入 `build/sim/deploy.log`，同时通过启动与探针核对结果。
 - **仅接受 Classic 720×720 配置**：`wait` 会拒绝其他机型配置。

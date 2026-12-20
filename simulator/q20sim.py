@@ -26,6 +26,7 @@ PINS = json.loads(Path(__file__).with_name("pins.json").read_text(encoding="utf-
 HOME = Path(os.getenv("Q20_SIM_HOME") or Path.home() / "bb10-sim").expanduser().resolve()
 RUN, DISK, RUNTIME, CACHE = HOME / "run", HOME / "disk", HOME / "runtime", HOME / "cache"
 CONTAINER, HOST = "q20sim", "127.0.0.1"
+ENGINE = os.getenv("Q20_SIM_ENGINE", "docker")
 FORWARDS = ((10080, 80), (10443, 443), (4455, 4455), (10022, 22), (10023, 23), (8000, 8000))
 FRAME, OFFSET = (816, 840), (48, 48)
 NS = "{http://www.qnx.com/schemas/application/1.0}"
@@ -148,13 +149,28 @@ def sim_descriptor(root, name, probe, number):
 def qemu_command(snapshot=None, accel="tcg"):
     require(accel in ("tcg", "kvm"), "Q20_SIM_ACCEL 只能是 tcg 或 kvm")
     fwd = ",".join(f"hostfwd=tcp:{HOST}:{h}-:{g}" for h, g in FORWARDS)
+    require(ENGINE in ("docker", "podman"), "Q20_SIM_ENGINE 只能是 docker 或 podman")
     cmd = [
-        "docker", "run", "-d", "--name", CONTAINER, "--network=host",
+        ENGINE, "run", "-d", "--name", CONTAINER, "--network=host",
         "--user", f"{os.getuid()}:{os.getgid()}",
         "--tmpfs", "/tmp:rw,exec,size=512m,mode=1777",
-        "--mount", f"type=bind,src={HOME},dst={HOME}",
-        "--mount", f"type=bind,src={RUNTIME}/dxvk,dst=/dxvk,readonly",
-        "--mount", f"type=bind,src={RUNTIME}/qemu-system-x86_64-pcnet,dst=/opt/vmvga/qemu-system-x86_64,readonly",
+    ]
+    if ENGINE == "podman":
+        # Keep the host UID for the QMP socket and apply SELinux labels to the
+        # dedicated simulator directory and its read-only runtime mounts.
+        cmd += [
+            "--userns=keep-id",
+            "--volume", f"{HOME}:{HOME}:Z",
+            "--volume", f"{RUNTIME}/dxvk:/dxvk:ro,Z",
+            "--volume", f"{RUNTIME}/qemu-system-x86_64-pcnet:/opt/vmvga/qemu-system-x86_64:ro,Z",
+        ]
+    else:
+        cmd += [
+            "--mount", f"type=bind,src={HOME},dst={HOME}",
+            "--mount", f"type=bind,src={RUNTIME}/dxvk,dst=/dxvk,readonly",
+            "--mount", f"type=bind,src={RUNTIME}/qemu-system-x86_64-pcnet,dst=/opt/vmvga/qemu-system-x86_64,readonly",
+        ]
+    cmd += [
         "--env", "LD_LIBRARY_PATH=/opt/virgl13/usr/lib/x86_64-linux-gnu:/dxvk/usr/lib",
         "--env", "VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json",
         "--env", "MESA_SHADER_CACHE_DIR=/tmp/mesa-cache",
@@ -270,16 +286,27 @@ def guest_shell(cmd, timeout=30.0):
         s.close()
 
 
-def container_running():
-    if not shutil.which("docker"):
+def engine_accessible():
+    if not shutil.which(ENGINE):
         return False
-    p = subprocess.run(["docker", "ps", "--filter", f"name=^{CONTAINER}$", "--format", "{{.Names}}"],
+    try:
+        p = subprocess.run([ENGINE, "info"], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=15)
+        return p.returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def container_running():
+    if not shutil.which(ENGINE):
+        return False
+    p = subprocess.run([ENGINE, "ps", "--filter", f"name=^{CONTAINER}$", "--format", "{{.Names}}"],
                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     return p.returncode == 0 and CONTAINER in p.stdout.splitlines()
 
 
 def image_present():
-    p = subprocess.run(["docker", "image", "inspect", PINS["runtimeImage"]],
+    p = subprocess.run([ENGINE, "image", "inspect", PINS["runtimeImage"]],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return p.returncode == 0
 
@@ -362,16 +389,18 @@ def cmd_doctor(_args):
         sdk = str(err)
     x86_spec = (Path(env["QNX_TARGET"]) / "usr/share/qt4/mkspecs/blackberry-x86-qcc").is_dir()
     gdb = os.access(Path(env["QNX_HOST"]) / "usr/bin/ntox86-gdb", os.X_OK)
-    docker_ok = shutil.which("docker") is not None
+    engine_ok = shutil.which(ENGINE) is not None
+    engine_access = engine_accessible()
     qemu_img_ok = shutil.which("qemu-img") is not None
     patched_path = RUNTIME / "qemu-system-x86_64-pcnet"
     qemu_ok = (CACHE / "qemu-system-x86_64").is_file()
     patched_ok = patched_path.is_file()
     dxvk_ok = (RUNTIME / "dxvk/usr/lib/libdxvk_d3d9.so").is_file()
-    img_ok = docker_ok and image_present()
+    img_ok = engine_access and image_present()
     disk_ok = (DISK / "base.qcow2").is_file()
     checks = {
-        "docker": docker_ok,
+        ENGINE: engine_ok,
+        "engineAccess": engine_access,
         "qemuImg": qemu_img_ok,
         "sdk": sdk == "ok",
         "x86Spec": x86_spec,
@@ -384,7 +413,9 @@ def cmd_doctor(_args):
     }
     missing = [k for k, v in checks.items() if not v]
     return {
-        "docker": docker_ok,
+        "engine": ENGINE,
+        ENGINE: engine_ok,
+        "engineAccess": engine_access,
         "qemuImg": qemu_img_ok,
         "kvm": os.path.exists("/dev/kvm"),
         "sdk": sdk,
@@ -405,7 +436,8 @@ def cmd_doctor(_args):
 
 def cmd_setup(args):
     check_home()
-    require(shutil.which("docker"), "缺少 docker")
+    require(shutil.which(ENGINE), f"缺少 {ENGINE}")
+    require(engine_accessible(), f"{ENGINE} info 失败，请检查容器服务与当前用户的访问权限")
     require(shutil.which("qemu-img"), "缺少 qemu-img，可安装 qemu-utils")
     for d in (RUN, DISK, RUNTIME, CACHE):
         d.mkdir(parents=True, exist_ok=True)
@@ -454,9 +486,9 @@ def cmd_setup(args):
         ctx.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KIT / "simulator/Dockerfile", ctx / "Dockerfile")
         shutil.copyfile(qemu_cache, ctx / "qemu-system-x86_64")
-        p = subprocess.run(["docker", "build", "-t", PINS["runtimeImage"], str(ctx)],
+        p = subprocess.run([ENGINE, "build", "-t", PINS["runtimeImage"], str(ctx)],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=1800)
-        require(p.returncode == 0, f"docker build 失败:\n{p.stdout[-2000:]}")
+        require(p.returncode == 0, f"{ENGINE} build 失败:\n{p.stdout[-2000:]}")
         result["image"] = "built"
 
     base = DISK / "base.qcow2"
@@ -507,7 +539,7 @@ def cmd_start(args):
     if args.snapshot:
         tag = check_tag(args.snapshot)
         require(tag in list_snapshots(), f"未找到快照 {tag}")
-    subprocess.run(["docker", "rm", "-f", CONTAINER], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run([ENGINE, "rm", "-f", CONTAINER], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     RUN.mkdir(parents=True, exist_ok=True)
     (RUN / "qmp.sock").unlink(missing_ok=True)
     if not tag:
@@ -519,7 +551,7 @@ def cmd_start(args):
     t0 = time.monotonic()
     while not (RUN / "qmp.sock").exists():
         if time.monotonic() - t0 > 30:
-            logs = subprocess.run(["docker", "logs", CONTAINER], stdout=subprocess.PIPE,
+            logs = subprocess.run([ENGINE, "logs", CONTAINER], stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, text=True).stdout[-1200:]
             raise ValueError(f"等待 QMP 超时:\n{logs}")
         time.sleep(0.3)
@@ -640,7 +672,7 @@ def cmd_stop(_args):
             time.sleep(1)
         except (OSError, ValueError):
             pass
-    subprocess.run(["docker", "rm", "-f", CONTAINER], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run([ENGINE, "rm", "-f", CONTAINER], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return {"stopped": True}
 
 
@@ -1073,6 +1105,7 @@ def build_parser():
 
 
 def main():
+    require(ENGINE in ("docker", "podman"), "Q20_SIM_ENGINE 只能是 docker 或 podman")
     args = build_parser().parse_args()
     return args.func(args)
 

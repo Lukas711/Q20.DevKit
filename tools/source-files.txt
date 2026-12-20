@@ -38,6 +38,7 @@ evidence/device-v1.1.md
 evidence/examples-v1.3.0.json
 evidence/release-v1.3.0.md
 evidence/sim-build-matrix-v1.3.0.json
+evidence/simulator-v1.3.0.md
 evidence/simulator.md
 evidence/source-map.md
 evidence/validation-report.md
@@ -82,6 +83,7 @@ templates/standard/feature.pri
 templates/standard/main.qml
 templates/standard/src/Model.hpp
 tests/accept_demo.py
+tests/accept_sim.py
 tests/build.sh
 tests/check_scene.py
 tests/hub_caller.cpp

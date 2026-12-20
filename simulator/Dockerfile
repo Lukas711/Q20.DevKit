@@ -1,7 +1,7 @@
 # Runtime image for the optional Q20.DevKit simulator workflow (see docs/simulator.md).
 # Adapted from emulator/runtime/Dockerfile in onionmixer/mobiledev-env-BB10 (commit 99382e6733d12b93cfe9c36d12b5a61adeab155b).
 # MIT License, Copyright (c) 2026 Peter Yoo. Full notice in THIRD_PARTY_NOTICES.md.
-FROM amd64/debian@sha256:80655819b0590fe800f7bd538dfb9c4b798b1107cc1091fc96b9484f527da8dc
+FROM docker.io/amd64/debian@sha256:80655819b0590fe800f7bd538dfb9c4b798b1107cc1091fc96b9484f527da8dc
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \

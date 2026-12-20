@@ -28,12 +28,20 @@ class SimulatorTests(unittest.TestCase):
         os.chdir(temp.name)
 
     def test_doctor_without_docker(self):
-        with mock.patch.dict(os.environ, {"PATH": "", "Q20_SIM_HOME": str(Path.cwd())}):
+        with mock.patch.dict(os.environ, {"PATH": "", "Q20_SIM_HOME": str(Path.cwd()), "Q20_SIM_ENGINE": "docker"}):
             result = runpy.run_path(str(SIM_PATH))["cmd_doctor"](None)
         self.assertFalse(result["ready"])
         self.assertIn("docker", result["missing"])
         self.assertFalse(result["running"])
+        self.assertFalse(result["engineAccess"])
         self.assertEqual(result["snapshots"], [])
+
+    def test_container_engine_inaccessible(self):
+        with mock.patch("shutil.which", return_value="/usr/bin/docker"):
+            with mock.patch("subprocess.run", return_value=mock.Mock(returncode=1)):
+                self.assertFalse(sim["engine_accessible"]())
+            with mock.patch("subprocess.run", side_effect=subprocess.TimeoutExpired("docker info", 15)):
+                self.assertFalse(sim["engine_accessible"]())
 
     def test_pins(self):
         pins = json.loads((ROOT / "simulator/pins.json").read_text(encoding="utf-8"))
@@ -76,6 +84,23 @@ class SimulatorTests(unittest.TestCase):
         self.assertIn("/dev/kvm", kvm)
         with self.assertRaises(ValueError):
             sim["qemu_command"](accel="hvf")
+
+    def test_podman_command(self):
+        with mock.patch.dict(os.environ, {"Q20_SIM_HOME": str(Path.cwd()), "Q20_SIM_ENGINE": "podman"}):
+            podman = runpy.run_path(str(SIM_PATH))
+        cmd = podman["qemu_command"]()
+        self.assertEqual(cmd[0], "podman")
+        self.assertIn("--userns=keep-id", cmd)
+        self.assertIn("--network=host", cmd)
+        mounts = [cmd[i+1] for i, arg in enumerate(cmd) if arg == "--volume"]
+        self.assertEqual(len(mounts), 3)
+        self.assertTrue(mounts[0].endswith(":Z"))
+        self.assertTrue(all(m.endswith(":ro,Z") for m in mounts[1:]))
+        self.assertNotIn("--privileged", cmd)
+        self.assertNotIn("label=disable", cmd)
+        netdev = cmd[cmd.index("-netdev") + 1]
+        self.assertIn("restrict=on", netdev)
+        self.assertTrue(all(fwd.startswith("tcp:127.0.0.1:") for fwd in re.findall(r"hostfwd=([^,]+)", netdev)))
 
     def test_boot_menu_and_vga(self):
         self.assertEqual(sim["boot_action"](""), "wait")

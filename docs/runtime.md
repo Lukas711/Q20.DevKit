@@ -6,7 +6,7 @@
 
 ### First request (V2, B1, T2)
 
-The [VM](simulator.md#english) blocks external networking. Check initial UI there. For [hardware acceptance](acceptance.md#english), network loads system roots in QThread after a click, adds them to defaults on the model thread and creates QNetworkAccessManager (QNAM). It sends one HTTPS HEAD and shows HTTP status and Qt error. Use a bounded GET if your service lacks HEAD. Two Q20 v4 requests in one process saw HTTP 200, Qt 0, 125 system roots and preparation of 4724 then 2 ms. Measure other services independently.
+The [VM](simulator.md#english) blocks external networking. Check initial UI and the expected restricted-network error as observed in [S2](../evidence/simulator-v1.3.0.md#english). For [hardware acceptance](acceptance.md#english), network loads system roots in QThread after a click, adds them to defaults on the model thread and creates QNetworkAccessManager (QNAM). It sends one HTTPS HEAD and shows HTTP status and Qt error. Use a bounded GET if your service lacks HEAD. Two Q20 v4 requests in one process saw HTTP 200, Qt 0, 125 system roots and preparation of 4724 then 2 ms. Measure other services independently.
 
 ```cpp
 // Log counts for each set only. Keep certificates and requests private.
@@ -47,7 +47,7 @@ Request `<permission>run_when_backgrounded</permission>` for sustained work such
 
 ## 简体中文
 
-[模拟器](simulator.md#简体中文)限制外网，只检查初始界面。联网结果按[真机验收](acceptance.md#简体中文)核对。
+[模拟器](simulator.md#简体中文)限制外网，可检查初始界面和预期受限网络错误，见 [S2](../evidence/simulator-v1.3.0.md#简体中文)。联网结果按[真机验收](acceptance.md#简体中文)核对。
 
 ### 从一次请求开始（V2、B1、T2）
 

@@ -60,7 +60,7 @@ python3 "$Q20_DEVKIT/simulator/q20sim.py" ui
 python3 "$Q20_DEVKIT/simulator/q20sim.py" stop
 ```
 
-In [S1](evidence/simulator.md#english), all four templates launched on a 720 × 720 Classic guest. Software emulation took about 26–37 minutes to reach deployment readiness from cold and about 25 seconds from a snapshot. After a snapshot boot the display may freeze. Check `app.state=ready` and the UI tree. The guest has no external network. Verify HTTPS and Hub publishing and cards on a phone. Keep x86 BARs in `build/sim/` for the VM only. Run `./q20 build` and `./q20 test` again for delivery.
+[S2](evidence/simulator-v1.3.0.md#english) records follow-up Fedora KVM testing on main, including a cold boot, snapshots and all four template acceptance cases. In [S1](evidence/simulator.md#english), all four templates launched on a 720 × 720 Classic guest. Software emulation took about 26–37 minutes to reach deployment readiness from cold and about 25 seconds from a snapshot. After a snapshot boot the display may freeze. Check `app.state=ready` and the UI tree. The guest has no external network. Verify HTTPS and Hub publishing and cards on a phone. Keep x86 BARs in `build/sim/` for the VM only. Run `./q20 build` and `./q20 test` again for delivery.
 
 ## Work with an agent
 

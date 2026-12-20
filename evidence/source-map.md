@@ -27,6 +27,7 @@ FAILED marks a negative control. SUPERSEDED marks advice replaced by later evide
 | H1 | [1.2.0 release checks](candidate.md#english) local builds, regression and distribution |
 | H2 | [1.3.0 release checks](release-v1.3.0.md#english) repeat host tests, ARM and x86 builds, archives and examples |
 | S1 | [Simulator workflow (included in 1.3.0)](simulator.md#english) Classic 720 × 720 x86 probes, injected input, snapshots and failure cases |
+| S2 | [1.3.0 live simulator acceptance](simulator-v1.3.0.md#english) Fedora KVM, template and snapshot tests |
 
 ### Historical observations
 
@@ -79,6 +80,7 @@ FAILED 标出失败对照。SUPERSEDED 标出已被后续证据取代的做法�
 | H1 | [1.2.0 · 发布验证](candidate.md#简体中文) 本地构建、回归与分发验证 |
 | H2 | [1.3.0 发布验证](release-v1.3.0.md#简体中文) 主机回归、ARM 与 x86 构建、归档和示例 |
 | S1 | [1.3.0 收录 · 模拟器](simulator.md#简体中文) 模板的 x86 调试版在 Classic 720×720 模拟器运行，含探针、输入注入、快照与失败对照 |
+| S2 | [1.3.0 虚拟机运行验收](simulator-v1.3.0.md#简体中文) Fedora KVM、模板和快照实测 |
 
 ### HISTORICAL · 历史经验
 

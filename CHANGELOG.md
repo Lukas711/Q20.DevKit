@@ -4,6 +4,11 @@
 
 ## English
 
+### Unreleased
+
+- Add loopback-only live acceptance for all four templates, and record Fedora KVM results in S2.
+- Support an explicit rootless Podman backend on Fedora with correctly labeled bind mounts and matching host UID. Fully qualify the pinned Debian base image name.
+
 ### 1.3.0 · 2026-12-20
 
 - Added the optional simulator/q20sim.py pre-check. QEMU in Docker boots BB10 10.3.1 Classic 720 × 720, selects the profile, waits for readiness and manages snapshots. Build generated apps for x86 debug and use loopback probes, input injection, slog2 and gdb.
@@ -37,6 +42,11 @@
 - Added minimal, standard, network and hub, PocketTally, a standalone Skill, evidence index and regressions.
 
 ## 简体中文
+
+### 未发布
+
+- 新增四种模板的回环虚拟机验收脚本，S2 记录 Fedora KVM 实测。
+- 支持 Fedora rootless Podman 后端，正确设置挂载目录标签并保留宿主 UID。Debian 基础镜像使用完整注册表名称。
 
 ### 1.3.0 · 2026-12-20
 

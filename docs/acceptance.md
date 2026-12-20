@@ -4,7 +4,7 @@
 
 ## English
 
-[S1](../evidence/simulator.md#english) covers initial UI only for these two templates. The VM has no external network. Run the following on hardware only with current consent for two HEAD requests to example.org and a persistent local Hub account and message. No existing mail or chat data is needed. Start from the unmodified templates in the kit root. Reuse generated projects and counters on repeat runs. Copying build/ or rebuilding before reading an older instance breaks identity checks.
+[S1](../evidence/simulator.md#english) covers initial UI for these two templates. The VM has no external network. [S2](../evidence/simulator-v1.3.0.md#english) verified the expected blocked request and synthetic guest Hub cases. Run the following on hardware only with current consent for two HEAD requests to example.org and a persistent local Hub account and message. No existing mail or chat data is needed. Start from the unmodified templates in the kit root. Reuse generated projects and counters on repeat runs. Copying build/ or rebuilding before reading an older instance breaks identity checks.
 
 ```bash
 export Q20_DEVKIT="$PWD"
@@ -51,7 +51,7 @@ With approval run `./q20 run --device-ok` in each project, then `./q20 test`. Ch
 
 ## 简体中文
 
-[S1](../evidence/simulator.md#简体中文) 对这两个模板只验证启动和初始界面树，客体无外网。下面是真机流程。
+[S1](../evidence/simulator.md#简体中文) 对这两个模板验证启动与初始界面树，客体无外网。[S2](../evidence/simulator-v1.3.0.md#简体中文)进一步验证了预期的受限网络错误和客体 Hub 合成数据用例。下面是真机流程。
 
 这两个案例需要本次用户许可。网络测试向 example.org 发送两次 HTTPS HEAD。Hub 测试写入独立账户和一条固定本地消息，测试数据会保留。只在允许该影响时执行。不需要已有邮件或聊天数据。以下命令使用本仓库的原始模板。首次在工具包目录开始，复测时沿用生成的工程和版本计数。复制其他工程的 build/ 或重建探针后直接读取旧实例都会导致身份不符。
 

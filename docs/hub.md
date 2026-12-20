@@ -4,7 +4,7 @@
 
 ## English
 
-Use [acceptance](acceptance.md#english) for reproduction. [S1](../evidence/simulator.md#english) observed only startup and initial UI of this template.
+Use [acceptance](acceptance.md#english) for reproduction. [S1](../evidence/simulator.md#english) observed startup and initial UI of this template. [S2](../evidence/simulator-v1.3.0.md#english) additionally verified repeat synthetic publication and three broker/card cases in the guest. Physical Hub opening is a separate check.
 
 ### Define success
 
@@ -41,7 +41,7 @@ Zalo10 informed the MIME and pim URI fix. BlackBerry examples informed notificat
 
 ## 简体中文
 
-[S1](../evidence/simulator.md#简体中文) 仅确认此模板的启动与初始界面树。
+[S1](../evidence/simulator.md#简体中文) 确认此模板的启动与初始界面树。[S2](../evidence/simulator-v1.3.0.md#简体中文)在客体中进一步验证合成数据重复发布、三轮 broker 与卡片调用。真实手机 Hub 入口仍需单独验收。
 
 复现命令见[模板验收](acceptance.md#简体中文)。
 

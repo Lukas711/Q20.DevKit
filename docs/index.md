@@ -14,7 +14,7 @@
 | Hub, notifications and cards | [Integration](hub.md#english) | templates/hub |
 | Network and Hub checks on hardware | [Acceptance](acceptance.md#english) | tests/accept_demo.py |
 | Installation, diagnostics and handoff | [Device](device.md#english) | q20 |
-| Check logic and UI without hardware | [Simulator](simulator.md#english) | simulator/q20sim.py |
+| Check logic and UI without hardware | [Simulator](simulator.md#english) | simulator/q20sim.py, tests/accept_sim.py |
 | Evidence and limits | [Source map](../evidence/source-map.md#english) | [Validation](../evidence/validation-report.md#english) |
 | New project and handoff | [Checklist](../checklists/workflow.md#english) | tests/build.sh |
 
@@ -32,7 +32,7 @@ D, P, B, T, A and C refer to the historical records in the source map. No access
 | Hub、通知与卡片 | [系统集成](hub.md#简体中文) | templates/hub |
 | 网络及 Hub 真机复验 | [模板验收](acceptance.md#简体中文) | tests/accept_demo.py |
 | 安装、诊断与交付 | [真机](device.md#简体中文) | q20 |
-| 没有真机时先排查逻辑与界面树 | [模拟器预检](simulator.md#简体中文) | simulator/q20sim.py |
+| 没有真机时先排查逻辑与界面树 | [模拟器预检](simulator.md#简体中文) | simulator/q20sim.py、tests/accept_sim.py |
 | 事实来源、可信度与适用边界 | [证据地图](../evidence/source-map.md#简体中文) | [验证记录](../evidence/validation-report.md#简体中文) |
 | 新项目和交付验收 | [清单](../checklists/workflow.md#简体中文) | tests/build.sh |
 

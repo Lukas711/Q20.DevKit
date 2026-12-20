@@ -60,7 +60,7 @@ python3 "$Q20_DEVKIT/simulator/q20sim.py" ui
 python3 "$Q20_DEVKIT/simulator/q20sim.py" stop
 ```
 
-[S1 观测](evidence/simulator.md#简体中文)中，四个模板均能在 720 × 720 的 Classic 客体启动。纯软件模拟冷启动至部署就绪约 26–37 分钟，从快照启动约 25 秒。恢复后截图可能冻结，优先查看 `app.state=ready` 与界面树。客体无法访问外网，Hub 发布和卡片仍待真机验收。`build/sim/` 下的 x86 包仅供模拟器使用，交付前重新运行 `./q20 build` 和 `./q20 test`。
+[S2](evidence/simulator-v1.3.0.md#简体中文)记录 main 的 Fedora KVM 后续实测，包括冷启动、快照和四种模板验收。[S1 观测](evidence/simulator.md#简体中文)中，四个模板均能在 720 × 720 的 Classic 客体启动。纯软件模拟冷启动至部署就绪约 26–37 分钟，从快照启动约 25 秒。恢复后截图可能冻结，优先查看 `app.state=ready` 与界面树。客体无法访问外网，Hub 发布和卡片仍待真机验收。`build/sim/` 下的 x86 包仅供模拟器使用，交付前重新运行 `./q20 build` 和 `./q20 test`。
 
 ## 使用 Agent
 
