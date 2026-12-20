@@ -12,11 +12,11 @@ Develop native Cascades apps for the **BlackBerry Classic Q20 running jailbreak 
 
 | Goal | Start here | What you can check |
 |---|---|---|
-| Build an app for delivery | [Download v1.3.0](https://github.com/Lukas711/Q20.DevKit/releases/tag/v1.3.0) or use `main` and follow [Quick start](QUICKSTART.md) | Manifest, exported entry point, QML assets, SHA-256 and probe mode |
-| Debug without a phone | Use v1.3.0 and [set up the simulator](docs/simulator.md#english) with Docker, the SDK and a disk image | Startup, UI tree, simulated input and logs in an x86 debug build |
+| Build an app for delivery | [Download v1.3.1](https://github.com/Lukas711/Q20.DevKit/releases/tag/v1.3.1) or use `main` and follow [Quick start](QUICKSTART.md) | Manifest, exported entry point, QML assets, SHA-256 and probe mode |
+| Debug without a phone | Use v1.3.1 and [set up the simulator](docs/simulator.md#english) with Docker or Podman, the SDK and a disk image | Startup, UI tree, simulated input and logs in an x86 debug build |
 | Check physical behavior | With permission, follow [device deployment](docs/device.md#english) and [template acceptance](docs/acceptance.md#english) | Test physical input, actual HTTPS, system Hub and updates individually |
 
-**New in v1.3.0** · Both the source and Skill archives include the simulator workflow. See [release verification](evidence/release-v1.3.0.md#english). Supply your own SDK and simulator disk. No firmware or jailbreak tools are bundled. Stock firmware, other jailbreak versions and other models remain unverified.
+**New in v1.3.1** · Both archives include Docker and rootless Podman support, verified KVM startup, the four-template acceptance script and the fast-boot marker fix. See [release verification](evidence/release-v1.3.1.md#english). Supply your own SDK and simulator disk. No firmware or jailbreak tools are bundled. Stock firmware, other jailbreak versions and other models remain unverified.
 
 ## Build your first app
 
@@ -35,7 +35,7 @@ Expect `build/TapBook.bar`, matching SHA-256 values and `probe=false`. Change th
 
 ## Choose a template
 
-Pass `--template NAME` to `new`. All four have [ordinary and diagnostic builds](evidence/build-matrix-v1.3.0.json).
+Pass `--template NAME` to `new`. All four have [ordinary and diagnostic builds](evidence/build-matrix-v1.3.1.json).
 
 | Name | What it does | Device evidence |
 |---|---|---|
@@ -57,14 +57,15 @@ python3 "$Q20_DEVKIT/simulator/q20sim.py" wait
 python3 "$Q20_DEVKIT/simulator/q20sim.py" run --probe
 python3 "$Q20_DEVKIT/simulator/q20sim.py" state
 python3 "$Q20_DEVKIT/simulator/q20sim.py" ui
+python3 "$Q20_DEVKIT/tests/accept_sim.py" standard
 python3 "$Q20_DEVKIT/simulator/q20sim.py" stop
 ```
 
-[S2](evidence/simulator-v1.3.0.md#english) records follow-up Fedora KVM testing with Docker and Podman on main, including a cold boot, snapshots and all four template acceptance cases. In [S1](evidence/simulator.md#english), all four templates launched on a 720 × 720 Classic guest. Software emulation took about 26–37 minutes to reach deployment readiness from cold and about 25 seconds from a snapshot. After a snapshot boot the display may freeze. Check `app.state=ready` and the UI tree. The guest has no external network. Verify HTTPS and Hub publishing and cards on a phone. Keep x86 BARs in `build/sim/` for the VM only. Run `./q20 build` and `./q20 test` again for delivery.
+[S2](evidence/simulator-v1.3.0.md#english) records follow-up Fedora KVM testing with Docker and Podman, including a cold boot, snapshots and all four template acceptance cases. KVM reached deployment readiness in about 2.5–3 minutes and snapshot wait took about 0.4 seconds. In [S1](evidence/simulator.md#english), all four templates launched on a 720 × 720 Classic guest. Software emulation took about 26–37 minutes to reach deployment readiness from cold and about 25 seconds from a snapshot. After a snapshot boot the display may freeze. Check `app.state=ready` and the UI tree. The guest has no external network. Verify HTTPS and Hub publishing and cards on a phone. Keep x86 BARs in `build/sim/` for the VM only. Run `./q20 build` and `./q20 test` again for delivery.
 
 ## Work with an agent
 
-Start with [AGENTS.md](AGENTS.md#english). Point `Q20_DEVKIT` to the kit root if working elsewhere. For a skill-enabled client, extract `Q20.DevKit-skill-v1.3.0.tar.gz` into a fresh directory and install its `q20-development` folder. The skill includes the kit in `assets/Q20.DevKit`. Either distribution requires a separate SDK.
+Start with [AGENTS.md](AGENTS.md#english). Point `Q20_DEVKIT` to the kit root if working elsewhere. For a skill-enabled client, extract `Q20.DevKit-skill-v1.3.1.tar.gz` into a fresh directory and install its `q20-development` folder. The skill includes the kit in `assets/Q20.DevKit`. Either distribution requires a separate SDK.
 
 ## Device access and maintenance
 

@@ -18,7 +18,7 @@
 | Evidence and limits | [Source map](../evidence/source-map.md#english) | [Validation](../evidence/validation-report.md#english) |
 | New project and handoff | [Checklist](../checklists/workflow.md#english) | tests/build.sh |
 
-D, P, B, T, A and C refer to the historical records in the source map. No access to those projects is needed. Unless marked v4, the observations cover only the tested Classic. S1 records simulator results separately. The simulator is included in v1.3.0 and newer.
+D, P, B, T, A and C refer to the historical records in the source map. No access to those projects is needed. Unless marked v4, the observations cover only the tested Classic. S1 records simulator results separately. The simulator was introduced in v1.3.0. Use v1.3.1 or newer for Docker and Podman acceptance.
 
 ## 简体中文
 
@@ -36,4 +36,4 @@ D, P, B, T, A and C refer to the historical records in the source map. No access
 | 事实来源、可信度与适用边界 | [证据地图](../evidence/source-map.md#简体中文) | [验证记录](../evidence/validation-report.md#简体中文) |
 | 新项目和交付验收 | [清单](../checklists/workflow.md#简体中文) | tests/build.sh |
 
-文中 D、P、B、T、A、C 加数字引用证据地图。未标明 v4 的历史实测只证明当时那台 Classic 的表现。新工程不需要访问这些历史仓库。 S1 指模拟器观测，不是设备证据。 模拟器已包含在 v1.3.0 及更新版本。
+文中 D、P、B、T、A、C 加数字引用证据地图。未标明 v4 的历史实测只证明当时那台 Classic 的表现。新工程不需要访问这些历史仓库。 S1 指模拟器观测，不是设备证据。 模拟器始于 v1.3.0，使用 v1.3.1 或更新版本进行 Docker 和 Podman 验收。

@@ -1,0 +1,30 @@
+[
+  {
+    "bar": "build/PocketTally.bar",
+    "id": "org.example.pockettally",
+    "version": "0.1.0.6",
+    "probe": false,
+    "sha256": "ee286b3088ae0f7a1d470b44756ebc6c0f7b92e7b1318322cabacc417066e0a1"
+  },
+  {
+    "bar": "build/Q20KitCheck.bar",
+    "id": "org.q20devkit.check",
+    "version": "0.1.0.8",
+    "probe": false,
+    "sha256": "92a52ea23669b76d50a043c9b80a1b557887ca9319669bcaf2a3ddd63f1be5cd"
+  },
+  {
+    "bar": "build/Q20NetCheck.bar",
+    "id": "org.q20devkit.netcheck",
+    "version": "0.1.0.7",
+    "probe": false,
+    "sha256": "fe85d0bf976a651686df940db67b7573955e6c0f7351364d047b503f4a530f20"
+  },
+  {
+    "bar": "build/Q20HubCheck.bar",
+    "id": "org.q20devkit.hubcheck",
+    "version": "0.1.0.9",
+    "probe": false,
+    "sha256": "b865b600780ee1b1fb33a0c76c1bc52977987bb98f4a446e0d5c86bcef7cb3ed"
+  }
+]

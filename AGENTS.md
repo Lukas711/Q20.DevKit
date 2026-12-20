@@ -26,7 +26,7 @@ For kit changes follow [Contributing](CONTRIBUTING.md#english). Record host, bui
 
 ### Simulator (optional)
 
-Without a phone, or before asking for device time, [Simulator](docs/simulator.md#english) runs an x86 debug build of a generated project in a loopback-only BB10 10.3.1 Classic simulator with `python3 simulator/q20sim.py`. Use it to check logic, logs and the UI tree. It needs Docker, the SDK and a simulator disk image the user supplies. Report its results as simulator observations, never as device evidence. Use v1.3.0 or newer, run `run --probe` from the generated project and record SIMULATOR-OBSERVED. Never deliver an x86 BAR or install one on hardware. Simulator commands do not replace device authorization.
+Without a phone, or before asking for device time, [Simulator](docs/simulator.md#english) runs an x86 debug build of a generated project in a loopback-only BB10 10.3.1 Classic simulator with `python3 simulator/q20sim.py`. Use it to check logic, logs and the UI tree. It needs Docker or rootless Podman, the SDK and a simulator disk image the user supplies. Report its results as simulator observations, never as device evidence. Use v1.3.1 or newer, run `run --probe` from the generated project and run the matching tests/accept_sim.py case and record SIMULATOR-OBSERVED. Never deliver an x86 BAR or install one on hardware. Simulator commands do not replace device authorization.
 
 ## 简体中文
 
@@ -43,6 +43,6 @@ Q20.DevKit 为独立社区项目，与 BlackBerry Limited 无关联。保留工�
 
 ### 可选模拟器与真机
 
-使用 v1.3.0 或更新版本的[模拟器](docs/simulator.md#简体中文)前准备 Docker、SDK 和自备磁盘。`python3 simulator/q20sim.py` 管理仅回环转发的 BB10 10.3.1 Classic 虚拟机。在生成工程中使用工具包脚本执行 `run --probe`，检查逻辑、日志和界面树。将结果单列为 SIMULATOR-OBSERVED。禁止交付 x86 包或装到手机。模拟器不授予设备操作权限。
+使用 v1.3.1 或更新版本的[模拟器](docs/simulator.md#简体中文)前准备 Docker 或 rootless Podman、SDK 和自备磁盘。`python3 simulator/q20sim.py` 管理仅回环转发的 BB10 10.3.1 Classic 虚拟机。在生成工程中使用工具包脚本执行 `run --probe`，检查逻辑、日志和界面树。运行 tests/accept_sim.py 对应模板用例，记录 SIMULATOR-OBSERVED。禁止交付 x86 包或装到手机。模拟器不授予设备操作权限。
 
 授权后按[真机指南](docs/device.md#简体中文)安装或诊断。隔离网络中仅用合成数据，禁止分发探针包或默认卸载。network 和 hub 按[验收](docs/acceptance.md#简体中文)执行，系统路由往返无法证明真实 Hub 点击。维护参考[贡献指南](CONTRIBUTING.md#简体中文)。分开报告主机、构建、模拟器和真机结果。

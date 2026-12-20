@@ -4,7 +4,7 @@
 
 ## English
 
-2026-12-20. The v1.3.0 release tag is the baseline. The fixes to the simulator launcher and the additional acceptance script are on main after the release. All observations in this record are SIMULATOR-OBSERVED unless explicitly described as host checks. No physical Q20 was contacted.
+2026-12-20. The v1.3.0 release tag is the baseline. The fixes to the simulator launcher and the additional acceptance script were merged after the v1.3.0 release and are included in v1.3.1. All observations in this record are SIMULATOR-OBSERVED unless explicitly described as host checks. No physical Q20 was contacted.
 
 ### Environment
 
@@ -47,7 +47,7 @@ The official Docker Engine 29.10.2 with overlayfs used the same verified VMDK an
 
 HOST-TESTED. 39 offline tests passed, including 16 simulator unit tests. Both extracted distributions passed 14 core checks. The new live acceptance script passed all four cases after snapshot boot.
 
-- Rootless Fedora Podman needs keep-id to preserve the host UID and private SELinux volume labels for the dedicated simulator directory. Main accepts `Q20_SIM_ENGINE=podman`, with Docker as the default. Doctor checks engine access separately and setup stops before downloads if engine access fails. Keep all guest forwards on loopback. Use separate simulator data directories across backend or accelerator changes.
+- Rootless Fedora Podman needs keep-id to preserve the host UID and private SELinux volume labels for the dedicated simulator directory. v1.3.1 accepts `Q20_SIM_ENGINE=podman`, with Docker as the default. Doctor checks engine access separately and setup stops before downloads if engine access fails. Keep all guest forwards on loopback. Use separate simulator data directories across backend or accelerator changes.
 - Podman refused the short base image name without a TTY. The Dockerfile now uses the fully qualified pinned docker.io/amd64/debian reference.
 - If a Classic menu selection has been sent and guest startup services appear in the serial log, start hands off without waiting for a transient VGA marker. It reports profile=unconfirmed until wait confirms the actual model. Explicitly wrong VGA profiles are still rejected.
 - The new `tests/accept_sim.py` uses the loopback simulator client, checks the guest model/version and probe identity, and exercises the four template cases. It checks expected network failure under restricted guest networking and uses synthetic guest data for Hub. See the [simulator guide](../docs/simulator.md#english).
@@ -56,7 +56,7 @@ Other devices, stock firmware, physical input, radio, actual network service com
 
 ## 简体中文
 
-2026-12-20。以 v1.3.0 标签为基线，模拟器启动器修复及新增验收脚本记录在发布后的 main。以下为 SIMULATOR-OBSERVED 虚拟机观测，另有明确标明的主机检查。本轮未连接 Q20 真机。
+2026-12-20。以 v1.3.0 标签为基线，模拟器启动器修复及新增验收脚本在 v1.3.0 发布后合入，已纳入 v1.3.1。以下为 SIMULATOR-OBSERVED 虚拟机观测，另有明确标明的主机检查。本轮未连接 Q20 真机。
 
 ### 环境
 
@@ -99,7 +99,7 @@ Other devices, stock firmware, physical input, radio, actual network service com
 
 HOST-TESTED。39 项离线测试通过，其中 16 项模拟器单测；两份解压归档各通过 14 项核心检查。新增运行验收脚本在快照启动后通过全部四种模板用例。
 
-- Fedora rootless Podman 使用 keep-id 保留宿主 UID，并为专用运行目录设置私有 SELinux 标签。main 支持 `Q20_SIM_ENGINE=podman`，默认仍为 Docker。doctor 单独检查引擎访问权限，若不可访问则 setup 在下载前结束。所有客体转发保持回环绑定，不同容器后端或加速器选用独立数据目录。
+- Fedora rootless Podman 使用 keep-id 保留宿主 UID，并为专用运行目录设置私有 SELinux 标签。v1.3.1 支持 `Q20_SIM_ENGINE=podman`，默认仍为 Docker。doctor 单独检查引擎访问权限，若不可访问则 setup 在下载前结束。所有客体转发保持回环绑定，不同容器后端或加速器选用独立数据目录。
 - Podman 无交互终端时拒绝短镜像名称，Dockerfile 改用固定摘要的完整 docker.io/amd64/debian 名称。
 - 发出 Classic 选型后，若串口已出现客体启动服务记录，start 提前返回 profile=unconfirmed 并交给 wait 核对实际机型，避免漏读瞬时 VGA 标记后空等 180 s。若 VGA 明确显示其他机型仍拒绝。
 - 新增 `tests/accept_sim.py`，使用回环模拟器客户端核对客体机型、版本和探针身份，复验四种模板。network 检查隔离网络下预期错误，Hub 使用客体合成数据。详见[模拟器指南](../docs/simulator.md#简体中文)。

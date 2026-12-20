@@ -1,4 +1,4 @@
-# Q20.DevKit v1.3.0
+# Q20.DevKit v1.3.1
 
 [English](#english) · [简体中文](#简体中文)
 
@@ -8,25 +8,28 @@
 
 MIT License · Copyright (c) 2026 Lukas711.
 
-Native Cascades development for BlackBerry Classic Q20 running jailbreak v4. This release adds the optional BB10 10.3.1 Classic 720 × 720 simulator workflow to both archives and provides bilingual guides, troubleshooting, evidence, agent instructions and project templates.
+A simulator validation and tooling update for native Cascades development on BlackBerry Classic Q20 running jailbreak v4.
 
-- Boot QEMU inside Docker, automatically select Classic, wait for deployment readiness and save or restore snapshots.
-- Build x86 debug BARs separately from unsigned ARMv7 delivery packages. Inspect probes, UI tree, simulated input, logs, screenshots and gdb.
-- Fix simulator doctor when Docker is missing. Keep forwarded services on loopback.
-- Supply the SDK, JRE and simulator disk image yourself. See [simulator guide](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.0/docs/simulator.md#english).
+### Highlights
+
+- Docker 29.10.2 and rootless Podman 6.2.1 were validated on Fedora with the matching BB10 10.3.1.995 Classic 720 × 720 guest, KVM, snapshots and all four templates.
+- Docker remains the default. Set Q20_SIM_ENGINE=podman for the rootless Podman backend. The launcher preserves the host UID and private SELinux volume labels. Doctor also verifies engine access before setup downloads.
+- Fixed a KVM startup delay when the transient VGA Classic marker is missed after menu selection. A controlled reproduction returned in 8.4 s instead of 180.1 s. Wait still checks the actual guest model.
+- Added the loopback-only tests/accept_sim.py script. It tests template identity, initial UI, counter input, restricted-network errors and synthetic Hub publication with valid and conflicting card invocations.
+- Updated both language versions of the setup, troubleshooting, evidence, Agent instructions, generated project guide and portable Skill. See [simulator guide](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.1/docs/simulator.md#english).
 
 ### Downloads
 
-- Q20.DevKit-v1.3.0.tar.gz — source and full toolset.
-- Q20.DevKit-skill-v1.3.0.tar.gz — portable Skill. Extract into a fresh directory and install q20-development (invocation $q20-development). Includes assets/Q20.DevKit with the simulator tool.
-- PocketTally.bar, Q20KitCheck.bar, Q20NetCheck.bar, Q20HubCheck.bar — newly built ordinary unsigned ARM examples. Same-ID installs can update existing apps. Publishing the Hub demo creates a persistent local account and message. Obtain permission before device operations.
-- Verify every downloaded file against SHA256SUMS.
+- Q20.DevKit-v1.3.1.tar.gz — complete toolkit.
+- Q20.DevKit-skill-v1.3.1.tar.gz — portable Skill. Install q20-development from a fresh extraction (invocation $q20-development), with the full toolkit under assets/Q20.DevKit.
+- PocketTally.bar, Q20KitCheck.bar, Q20NetCheck.bar and Q20HubCheck.bar — newly built ordinary unsigned ARMv7 examples with increased build IDs. A same-ID install can update an existing app. Hub publication creates a persistent local account and message. Obtain permission before device operations.
+- RELEASE_NOTES.md and SHA256SUMS — bilingual notes and file digests. Verify downloads before use.
 
-### Verification and limits
+### Verification and scope
 
-36 offline tests, eight ARM builds, eight x86 debug builds, four ordinary example builds and distribution checks passed. Earlier live simulator observations cover four template launches and standard-template interaction. The release host lacks Docker and a matching local VM disk, so a fresh live VM run remains pending. See [release evidence](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.0/evidence/release-v1.3.0.md#english).
+The release passed 39 offline tests, eight ARM builds, eight x86 builds, four ordinary examples, both distribution checks and all four live template acceptance cases on each of Docker and Podman. See [v1.3.1 release evidence](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.1/evidence/release-v1.3.1.md#english) and [S2 live simulator observations](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.1/evidence/simulator-v1.3.0.md#english).
 
-Snapshot boot may freeze screenshots while the UI tree and probes continue working. Restricted guest networking blocks external HTTPS. Real Hub publication, physical input and Q20 behavior require hardware checks. Historical phone evidence covers versions 1.0–1.1.1. The corrected Hub caller label still needs a positive device retest. Only Classic Q20 jailbreak v4 is the supported device target. Stock firmware, other models and other jailbreak versions remain unverified.
+Supply an authorized SDK, JRE and simulator disk locally. The guest runs x86 debug builds with loopback diagnostics. Snapshot boot can leave a frozen screenshot while the probe UI works. Restricted guest networking blocks external HTTPS. Synthetic Hub invocation has been exercised in the VM. Actual physical Hub entry, physical input and network compatibility require hardware checks. Historical Q20 device observations cover versions 1.0–1.1.1, including a pending positive check of the corrected Hub caller label. The supported physical target is Classic Q20 jailbreak v4. Stock firmware, other models and other jailbreak versions remain unverified.
 
 ## 简体中文
 
@@ -34,22 +37,25 @@ Snapshot boot may freeze screenshots while the UI tree and probes continue worki
 
 MIT 许可 · Copyright (c) 2026 Lukas711。
 
-面向 BlackBerry Classic Q20 越狱 v4 的原生 Cascades 开发工具。本版在源码及 Skill 两份归档中加入可选的 BB10 10.3.1 Classic 720 × 720 模拟器流程，提供双语指南、排错、证据、Agent 指引和工程模板。
+本版面向 BlackBerry Classic Q20 越狱 v4 原生 Cascades 开发，重点纳入模拟器运行验收成果与工具修复。
 
-- 在 Docker 内启动 QEMU，自动选择 Classic，等待部署就绪，保存和恢复快照。
-- 独立构建 x86 调试 BAR 与交付用未签名 ARMv7 BAR。查询探针、界面树、模拟输入、日志、截图和 gdb。
-- 修复缺少 Docker 时模拟器 doctor 异常退出。转发端口仅绑定回环地址。
-- SDK、JRE 和模拟器磁盘镜像需自行提供。详见[模拟器预检指南](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.0/docs/simulator.md#简体中文)。
+### 主要变更
+
+- 在 Fedora 上验证 Docker 29.10.2 和 rootless Podman 6.2.1，使用匹配的 BB10 10.3.1.995 Classic 720 × 720 客体，完成 KVM、快照及四种模板验收。
+- Docker 仍为默认后端。通过 Q20_SIM_ENGINE=podman 使用 rootless Podman，保留宿主 UID 并设置私有 SELinux 挂载标签。doctor 会检查容器引擎访问权限，setup 下载前确认权限。
+- 修复 KVM 发出 Classic 选型后漏读瞬时 VGA 机型标记造成的启动等待。受控复现中 start 从 180.1 秒缩短至 8.4 秒，wait 仍核验实际客体机型。
+- 新增回环模拟器验收脚本 tests/accept_sim.py，验证模板身份、初始界面、计数输入、受限网络错误及合成 Hub 合法与冲突卡片调用。
+- 同步中英文搭建、排错、证据、Agent、生成工程指引和独立 Skill。见[模拟器指南](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.1/docs/simulator.md#简体中文)。
 
 ### 下载
 
-- Q20.DevKit-v1.3.0.tar.gz — 完整源码与工具。
-- Q20.DevKit-skill-v1.3.0.tar.gz — 独立 Skill。解压至新目录，安装 q20-development（调用名 $q20-development）。内嵌 assets/Q20.DevKit，包含模拟器工具。
-- PocketTally.bar、Q20KitCheck.bar、Q20NetCheck.bar、Q20HubCheck.bar — 新构建的普通未签名 ARM 示例。同 ID 安装可能更新已有应用，发布 Hub 演示会保留本地测试账户和消息。真机操作前须获授权。
-- 下载后使用 SHA256SUMS 逐项校验。
+- Q20.DevKit-v1.3.1.tar.gz — 完整工具包。
+- Q20.DevKit-skill-v1.3.1.tar.gz — 独立 Skill。新目录解压后安装 q20-development（调用名 $q20-development），assets/Q20.DevKit 包含完整工具包。
+- PocketTally.bar、Q20KitCheck.bar、Q20NetCheck.bar、Q20HubCheck.bar — 新构建的普通未签名 ARMv7 示例，buildId 已递增。同 ID 安装可能更新已有应用。Hub 演示会留下本地测试账户和消息，真机操作前须获授权。
+- RELEASE_NOTES.md、SHA256SUMS — 双语发布说明及哈希，下载后逐项核验。
 
-### 验证与边界
+### 验证与适用边界
 
-36 项离线回归、八个 ARM 构建、八个 x86 调试构建、四个普通示例和分发检查均通过。此前虚拟机实测覆盖四种模板启动及标准模板交互。本轮发布主机缺少 Docker 与匹配的本地虚拟机磁盘，重新启动虚拟机的验收仍待完成。见[发布证据](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.0/evidence/release-v1.3.0.md#简体中文)。
+本版通过 39 项离线测试、八个 ARM 构建、八个 x86 构建、四个普通示例、两份分发包检查，以及 Docker 和 Podman 各四种模板的运行验收。详见 [v1.3.1 发布验证](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.1/evidence/release-v1.3.1.md#简体中文)及 [S2 虚拟机实测](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.1/evidence/simulator-v1.3.0.md#简体中文)。
 
-快照启动可能冻结截图，界面树与探针仍可工作。客体限制外网，HTTPS 无法在虚拟机内联调。真实 Hub 发布、物理输入及 Q20 行为需在真机检查。历史真机证据来自 1.0–1.1.1，修正后的 Hub 来源正例仍待复验。支持目标仅为 Classic Q20 越狱 v4，原厂系统、其他机型与越狱版本未验证。
+SDK、JRE 和模拟器磁盘镜像需由用户自行合法准备。虚拟机运行 x86 调试包并使用回环诊断。快照启动后截图可能冻结，探针界面树仍可用。客体限制外网 HTTPS，虚拟 Hub 已完成合成数据调用。实际手机 Hub 入口、物理输入及联网兼容性需经真机检查。既有 Q20 真机证据来自 1.0–1.1.1，修正后的 Hub 来源正例仍待真机复验。物理设备支持目标仅为 Classic Q20 越狱 v4，原厂系统、其他机型与越狱版本未验证。

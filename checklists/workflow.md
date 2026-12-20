@@ -14,7 +14,7 @@
 
 - [ ] Test core logic on the host across batch and paging boundaries, timeouts, stale results, restart and permission denial.
 - [ ] Register new app/ files in .pri or XML. Match BAR and SHA-256 between build and test.
-- [ ] Optionally [run an x86 probe](../docs/simulator.md#english) with v1.3.0 or newer. Compare state, UI and logs. Mark SIMULATOR-OBSERVED, then stop the VM.
+- [ ] Optionally [run an x86 probe](../docs/simulator.md#english) with v1.3.1 or newer. Compare state, UI and logs; run the template acceptance case. Mark SIMULATOR-OBSERVED, then stop the VM.
 - [ ] With current authorization check phone stamp, app.state, UI, IME, trackpad, Back, lifecycle, cold start, long lists and target features. Mark skipped manual steps unverified.
 - [ ] Review interruption and data retention for updates. Pause to assess backups and permission if uninstall is suggested.
 
@@ -44,7 +44,7 @@
 
 - [ ] 核心逻辑有主机测试，跨过首批和分页边界，模拟超时、旧响应、重启与权限拒绝。
 - [ ] app/ 下新增文件进入 .pri 或 XML。build 与 test 指向同一包、同一 SHA-256。
-- [ ] 可选：上机前用[模拟器预检](../docs/simulator.md#简体中文)跑 x86 调试版，核对 state、ui 与日志。使用 v1.3.0 或更新版本，将结果记为 SIMULATOR-OBSERVED，再停止虚拟机。真机项单独确认。
+- [ ] 可选：上机前用[模拟器预检](../docs/simulator.md#简体中文)跑 x86 调试版，核对 state、ui 与日志，执行模板验收用例。使用 v1.3.1 或更新版本，将结果记为 SIMULATOR-OBSERVED，再停止虚拟机。真机项单独确认。
 - [ ] 有本次授权才上机。比较 stamp、app.state 和 ui，检查输入法、触控板、返回、前后台、冷启动、长列表及目标功能。手动项未做标待验。
 - [ ] 变更已有应用前确认停用影响与保留数据策略。若提示卸载，先停下评估备份与授权。
 

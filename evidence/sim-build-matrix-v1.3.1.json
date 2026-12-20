@@ -1,0 +1,66 @@
+[
+  {
+    "bar": "build/sim/Demominimal.x86.bar",
+    "id": "org.example.demominimal",
+    "version": "0.1.0.1",
+    "probe": true,
+    "sha256": "2f8ab5ace00dcc28b53203b129e748fc1e7b1deb1ddf1167e5b311274f2c6302",
+    "arch": "x86"
+  },
+  {
+    "bar": "build/sim/Demominimal.x86.bar",
+    "id": "org.example.demominimal",
+    "version": "0.1.0.2",
+    "probe": false,
+    "sha256": "e1a186743cf9d038201e6aca8186f5682c7ad0460e1506a8043522bced9388d5",
+    "arch": "x86"
+  },
+  {
+    "bar": "build/sim/Demostandard.x86.bar",
+    "id": "org.example.demostandard",
+    "version": "0.1.0.1",
+    "probe": true,
+    "sha256": "528988f61c1ae668181fd4e77a347247ae922adcb8005061571c5aa19dcde079",
+    "arch": "x86"
+  },
+  {
+    "bar": "build/sim/Demostandard.x86.bar",
+    "id": "org.example.demostandard",
+    "version": "0.1.0.2",
+    "probe": false,
+    "sha256": "7c29f3b88d8446105d37585d83d624384bee859e5c0c54226d4ccd7669e21f78",
+    "arch": "x86"
+  },
+  {
+    "bar": "build/sim/Demonetwork.x86.bar",
+    "id": "org.example.demonetwork",
+    "version": "0.1.0.1",
+    "probe": true,
+    "sha256": "b9e62601d8ef0e0d3c51b67ef2838bd36e05648298b254bf5384ddd37e5a3a05",
+    "arch": "x86"
+  },
+  {
+    "bar": "build/sim/Demonetwork.x86.bar",
+    "id": "org.example.demonetwork",
+    "version": "0.1.0.2",
+    "probe": false,
+    "sha256": "7647fe17cf31df5bbe30e1954471104ab8ebc8918ff5072032703f75290b8612",
+    "arch": "x86"
+  },
+  {
+    "bar": "build/sim/Demohub.x86.bar",
+    "id": "org.example.demohub",
+    "version": "0.1.0.1",
+    "probe": true,
+    "sha256": "0f7df10b5f8aea12dfdda1ddc7751faba24a5e75b725ba03dc213c510d57932f",
+    "arch": "x86"
+  },
+  {
+    "bar": "build/sim/Demohub.x86.bar",
+    "id": "org.example.demohub",
+    "version": "0.1.0.2",
+    "probe": false,
+    "sha256": "9e7789d16058602dc86a708dfceff6e244721304fad2c2ce378873eff2641af4",
+    "arch": "x86"
+  }
+]

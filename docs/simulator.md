@@ -4,7 +4,7 @@
 
 ## English
 
-**Use Q20.DevKit v1.3.0 or newer.** Both source and Skill archives include this tool. If the SDK is ready, generate TapBook using [Quick start](../QUICKSTART.md) and return with `cd "$Q20_DEVKIT"`. Otherwise prepare the SDK below first. You only need the generated app for project commands. No phone or development password is needed.
+**Use Q20.DevKit v1.3.1 or newer.** Both source and Skill archives include this tool. If the SDK is ready, generate TapBook using [Quick start](../QUICKSTART.md) and return with `cd "$Q20_DEVKIT"`. Otherwise prepare the SDK below first. You only need the generated app for project commands. No phone or development password is needed.
 
 ### What the VM can test
 
@@ -14,7 +14,7 @@ The phone uses an ARM release shared library (`Qnx/Cascades`). Verify its ABI, i
 
 ### Host and files
 
-Allow about 5 GB of disk space, four vCPUs and 8 GB RAM on x86_64 Linux. Install Docker (or Podman on current main), `qemu-img` (Ubuntu `qemu-utils`), Python 3.9+ and the [BB10 build dependencies](build.md#english). Include the `blackberry-x86-qcc` mkspec, `blackberry-deploy`, `ntox86-gdb` and bundled JRE 1.7.
+Allow about 5 GB of disk space, four vCPUs and 8 GB RAM on x86_64 Linux. Install Docker or rootless Podman, `qemu-img` (Ubuntu `qemu-utils`), Python 3.9+ and the [BB10 build dependencies](build.md#english). Include the `blackberry-x86-qcc` mkspec, `blackberry-deploy`, `ntox86-gdb` and bundled JRE 1.7.
 
 Supply an authorized Momentics/NDK 10.3.1 installation and `BlackBerry10Simulator.vmdk` for 10.3.1.995 with **all extents in the same directory**. Provide both locally. The kit does not fetch or bundle them. Review the SDK license prompt before use. [S1](../evidence/simulator.md#english) records the observed source and hashes without recommending a distributor. Copy the following directories from an installation or extract them from a trusted SDK image you have permission to use.
 
@@ -35,7 +35,7 @@ Set `BB10_NDK` and `BB10_JRE` following [Build](build.md#english), then run `./q
 
 ### Container engine on Fedora
 
-The commands shipped in the v1.3.0 release use Docker. Current main also accepts rootless Podman with `Q20_SIM_ENGINE=podman`. A dedicated simulator directory is required for the private SELinux volume labels. The container uses host networking and preserves the host UID with `--userns=keep-id`. Keep all forwarded ports on loopback. When using Podman, substitute `podman` for `docker` in the SDK extraction examples.
+Docker is the default in v1.3.1. The release also supports rootless Podman with `Q20_SIM_ENGINE=podman`. A dedicated simulator directory is required for the private SELinux volume labels. The container uses host networking and preserves the host UID with `--userns=keep-id`. Keep all forwarded ports on loopback. When using Podman, substitute `podman` for `docker` in the SDK extraction examples.
 
 ```bash
 export Q20_SIM_ENGINE=podman
@@ -158,7 +158,7 @@ Keep all forwarded ports on `127.0.0.1`. Telnet uses a fixed developer account. 
 
 ## 简体中文
 
-**使用 Q20.DevKit v1.3.0 或更新版本**。源码和 Skill 归档均含此工具。已备好 SDK 时，按[快速开始](../QUICKSTART.md)生成 TapBook，再用 `cd "$Q20_DEVKIT"` 返回。缺少 SDK 时先按下文准备，执行工程命令前再生成应用。无需手机或开发密码。
+**使用 Q20.DevKit v1.3.1 或更新版本**。源码和 Skill 归档均含此工具。已备好 SDK 时，按[快速开始](../QUICKSTART.md)生成 TapBook，再用 `cd "$Q20_DEVKIT"` 返回。缺少 SDK 时先按下文准备，执行工程命令前再生成应用。无需手机或开发密码。
 
 ### 定位与边界
 
@@ -170,7 +170,7 @@ Keep all forwarded ports on `127.0.0.1`. Telnet uses a fixed developer account. 
 
 ### 准备
 
-宿主机需求：x86_64 Linux、Docker（当前 main 也支持 Podman）、`qemu-img`（Ubuntu 包 `qemu-utils`）、Python 3.9+，以及按[构建](build.md#简体中文)准备好的 BB10 NDK（需包含 `blackberry-x86-qcc` mkspec、`blackberry-deploy`、`ntox86-gdb`）和随附 JRE 1.7。建议预留约 5 GB 磁盘、4 vCPU 与 8 GB 内存。
+宿主机需求：x86_64 Linux、Docker 或 rootless Podman、`qemu-img`（Ubuntu 包 `qemu-utils`）、Python 3.9+，以及按[构建](build.md#简体中文)准备好的 BB10 NDK（需包含 `blackberry-x86-qcc` mkspec、`blackberry-deploy`、`ntox86-gdb`）和随附 JRE 1.7。建议预留约 5 GB 磁盘、4 vCPU 与 8 GB 内存。
 
 工具包**不包含、也不自动下载** BB10 SDK 或模拟器磁盘镜像，需由用户自行提供 10.3.1.995 的 `BlackBerry10Simulator.vmdk`（及同目录全部 extent 文件）。
 
@@ -193,7 +193,7 @@ sudo apt-get install -y libc6-i386 lib32stdc++6 lib32z1 qemu-utils
 
 ### Fedora 容器环境
 
-v1.3.0 发布包使用 Docker，当前 main 也支持 rootless Podman（`Q20_SIM_ENGINE=podman`）。请为模拟器选择独立目录，Podman 会为挂载目录设置私有 SELinux 标签。容器使用主机网络及 `--userns=keep-id` 保留宿主 UID，转发端口仍仅绑定回环地址。若用 Podman 提取 SDK，上面的提取命令可将 `docker` 换为 `podman`。
+v1.3.1 默认使用 Docker，同时支持 rootless Podman（`Q20_SIM_ENGINE=podman`）。请为模拟器选择独立目录，Podman 会为挂载目录设置私有 SELinux 标签。容器使用主机网络及 `--userns=keep-id` 保留宿主 UID，转发端口仍仅绑定回环地址。若用 Podman 提取 SDK，上面的提取命令可将 `docker` 换为 `podman`。
 
 ```bash
 export Q20_SIM_ENGINE=podman
