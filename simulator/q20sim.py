@@ -271,6 +271,8 @@ def guest_shell(cmd, timeout=30.0):
 
 
 def container_running():
+    if not shutil.which("docker"):
+        return False
     p = subprocess.run(["docker", "ps", "--filter", f"name=^{CONTAINER}$", "--format", "{{.Names}}"],
                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     return p.returncode == 0 and CONTAINER in p.stdout.splitlines()

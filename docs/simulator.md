@@ -4,7 +4,7 @@
 
 ## English
 
-**Use a checkout of `main`.** The v1.2.0 archives predate this tool. If the SDK is ready, generate TapBook using [Quick start](../QUICKSTART.md) and return with `cd "$Q20_DEVKIT"`. Otherwise prepare the SDK below first. You only need the generated app for project commands. No phone or development password is needed.
+**Use Q20.DevKit v1.3.0 or newer.** Both source and Skill archives include this tool. If the SDK is ready, generate TapBook using [Quick start](../QUICKSTART.md) and return with `cd "$Q20_DEVKIT"`. Otherwise prepare the SDK below first. You only need the generated app for project commands. No phone or development password is needed.
 
 ### What the VM can test
 
@@ -135,7 +135,7 @@ Keep all forwarded ports on `127.0.0.1`. Telnet uses a fixed developer account. 
 
 ## 简体中文
 
-**仅限当前 `main`**。v1.2.0 发布包中没有此工具。已备好 SDK 时，按[快速开始](../QUICKSTART.md)生成 TapBook，再用 `cd "$Q20_DEVKIT"` 返回。缺少 SDK 时先按下文准备，执行工程命令前再生成应用。无需手机或开发密码。
+**使用 Q20.DevKit v1.3.0 或更新版本**。源码和 Skill 归档均含此工具。已备好 SDK 时，按[快速开始](../QUICKSTART.md)生成 TapBook，再用 `cd "$Q20_DEVKIT"` 返回。缺少 SDK 时先按下文准备，执行工程命令前再生成应用。无需手机或开发密码。
 
 ### 定位与边界
 

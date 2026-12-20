@@ -4,10 +4,10 @@
 
 ## English
 
-### Unreleased
+### 1.3.0 · 2026-12-20
 
 - Added the optional simulator/q20sim.py pre-check. QEMU in Docker boots BB10 10.3.1 Classic 720 × 720, selects the profile, waits for readiness and manages snapshots. Build generated apps for x86 debug and use loopback probes, input injection, slog2 and gdb.
-- Added [setup](docs/simulator.md#english), troubleshooting, [S1](evidence/simulator.md#english) and 12 offline cases. Keep x86 packages private. The device evidence remains unchanged.
+- Added [setup](docs/simulator.md#english), troubleshooting, [S1](evidence/simulator.md#english) and 12 original offline cases. Fixed doctor on hosts without Docker and added a regression case. Keep x86 packages private. The device evidence remains unchanged.
 - Updated both READMEs, guides, evidence, agent instructions, templates and contribution forms in English and Chinese. Clarified first boot, snapshot restore and delivery.
 
 ### 1.2.0 · 2026-12-20
@@ -38,12 +38,12 @@
 
 ## 简体中文
 
-### 未发布
+### 1.3.0 · 2026-12-20
 
 - 同步中英文首页、指南、证据、Agent、模板和贡献表单，补充首次启动、快照恢复和交付边界。
 
 - 新增可选的模拟器预检流程 simulator/q20sim.py：在 Docker 内的 QEMU 启动 BB10 10.3.1 Classic 720 × 720 模拟器，自动选机型、等待就绪、保存和恢复快照，构建模板工程的 x86 调试版并经回环端口使用探针、输入注入、slog2 与 gdb。
-- 补充模拟器文档、症状表、S1 观测记录和 12 项离线回归。模拟器结果不是设备证据，x86 包不交付。真机证据范围不变。
+- 补充模拟器文档、症状表、S1 观测记录和原有 12 项离线回归。修复无 Docker 时 doctor 异常退出，并增加一项回归。模拟器结果不是设备证据，x86 包不交付。真机证据范围不变。
 
 ### 1.2.0 · 2026-12-20
 

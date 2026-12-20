@@ -31,9 +31,13 @@ docs/ui.md
 evidence/build-matrix-v1.1.1.json
 evidence/build-matrix-v1.1.json
 evidence/build-matrix-v1.2.0.json
+evidence/build-matrix-v1.3.0.json
 evidence/build-matrix.json
 evidence/candidate.md
 evidence/device-v1.1.md
+evidence/examples-v1.3.0.json
+evidence/release-v1.3.0.md
+evidence/sim-build-matrix-v1.3.0.json
 evidence/simulator.md
 evidence/source-map.md
 evidence/validation-report.md

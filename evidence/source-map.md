@@ -25,7 +25,8 @@ FAILED marks a negative control. SUPERSEDED marks advice replaced by later evide
 | V2 | [1.1 network](device-v1.1.md#english) two successful HTTPS HEAD requests |
 | V3 | [1.1 hub](device-v1.1.md#english) repeat publication left one account and one message. User opened and returned from Hub. Positive 1.1.1 caller classification still awaits a phone retest |
 | H1 | [1.2.0 release checks](candidate.md#english) local builds, regression and distribution |
-| S1 | [Unreleased simulator workflow](simulator.md#english) Classic 720 × 720 x86 probes, injected input, snapshots and failure cases |
+| H2 | [1.3.0 release checks](release-v1.3.0.md#english) repeat host tests, ARM and x86 builds, archives and examples |
+| S1 | [Simulator workflow (included in 1.3.0)](simulator.md#english) Classic 720 × 720 x86 probes, injected input, snapshots and failure cases |
 
 ### Historical observations
 
@@ -76,7 +77,8 @@ FAILED 标出失败对照。SUPERSEDED 标出已被后续证据取代的做法�
 | V2 | [1.1 · network](device-v1.1.md#简体中文) 两次 HTTPS HEAD 成功 |
 | V3 | [1.1 · hub](device-v1.1.md#简体中文) 重复发布后一个账户一条消息，用户从 Hub 打开并返回。1.1.1 修正调用来源分类，正例仍待真机复验 |
 | H1 | [1.2.0 · 发布验证](candidate.md#简体中文) 本地构建、回归与分发验证 |
-| S1 | [未发布 · 模拟器](simulator.md#简体中文) 模板的 x86 调试版在 Classic 720×720 模拟器运行，含探针、输入注入、快照与失败对照 |
+| H2 | [1.3.0 发布验证](release-v1.3.0.md#简体中文) 主机回归、ARM 与 x86 构建、归档和示例 |
+| S1 | [1.3.0 收录 · 模拟器](simulator.md#简体中文) 模板的 x86 调试版在 Classic 720×720 模拟器运行，含探针、输入注入、快照与失败对照 |
 
 ### HISTORICAL · 历史经验
 

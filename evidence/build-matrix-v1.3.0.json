@@ -1,0 +1,58 @@
+[
+  {
+    "bar": "build/Demominimal.probe.bar",
+    "id": "org.example.demominimal",
+    "version": "0.1.0.1",
+    "probe": true,
+    "sha256": "f55281476af50986159c0eee0d032d6933ebeabca813761ac7ba8c29d7a48e3e"
+  },
+  {
+    "bar": "build/Demominimal.bar",
+    "id": "org.example.demominimal",
+    "version": "0.1.0.2",
+    "probe": false,
+    "sha256": "376f7e66fbca09a8102c6a5f1252d5128065ed86db0cdfd3942de6fe59b980bb"
+  },
+  {
+    "bar": "build/Demostandard.probe.bar",
+    "id": "org.example.demostandard",
+    "version": "0.1.0.1",
+    "probe": true,
+    "sha256": "0b00a79222864692fb994eb9b3a5708d7113f0af0b84b9dd2a9572f8083f440f"
+  },
+  {
+    "bar": "build/Demostandard.bar",
+    "id": "org.example.demostandard",
+    "version": "0.1.0.2",
+    "probe": false,
+    "sha256": "82c56e69a23dd5c7a3025d4c9071948d9d0881d836243d1ea3056d9ba23259f1"
+  },
+  {
+    "bar": "build/Demonetwork.probe.bar",
+    "id": "org.example.demonetwork",
+    "version": "0.1.0.1",
+    "probe": true,
+    "sha256": "abcf17a78fdd53b741d818bde5868efac957f39aacb068c52107b7b5600e74fa"
+  },
+  {
+    "bar": "build/Demonetwork.bar",
+    "id": "org.example.demonetwork",
+    "version": "0.1.0.2",
+    "probe": false,
+    "sha256": "c9b45dac0d02486393c43a8c03625095299c2c2b62b3acf27f48b460149b4c0b"
+  },
+  {
+    "bar": "build/Demohub.probe.bar",
+    "id": "org.example.demohub",
+    "version": "0.1.0.1",
+    "probe": true,
+    "sha256": "42dcfc1f3f38155414c6ad202683390d9e32a430c6293d604bb4b2727f843b25"
+  },
+  {
+    "bar": "build/Demohub.bar",
+    "id": "org.example.demohub",
+    "version": "0.1.0.2",
+    "probe": false,
+    "sha256": "bd42bb52493fdd6d0c995d78f4fcf82a21c12d2f15ee18256e174259ccdf0178"
+  }
+]

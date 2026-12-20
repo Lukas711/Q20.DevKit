@@ -14,9 +14,9 @@ make_example() {
     sed -i "s|<buildId>1</buildId>|<buildId>$number</buildId>|" "$dest/app/bar-descriptor.xml"
     (cd "$dest" && ./q20 build >/dev/null && ./q20 test)
 }
-make_example PocketTally org.example.pockettally standard 4 9175
-make_example Q20KitCheck org.q20devkit.check standard 6 9176
-make_example Q20NetCheck org.q20devkit.netcheck network 5 9177
-make_example Q20HubCheck org.q20devkit.hubcheck hub 7 9178
+make_example PocketTally org.example.pockettally standard 5 9175
+make_example Q20KitCheck org.q20devkit.check standard 7 9176
+make_example Q20NetCheck org.q20devkit.netcheck network 6 9177
+make_example Q20HubCheck org.q20devkit.hubcheck hub 8 9178
 printf '%s\n' "$work" > "$work/location"
 mv "$work/location" .work/current-examples

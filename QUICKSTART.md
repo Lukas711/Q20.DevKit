@@ -2,12 +2,12 @@
 
 Independent community project · 独立社区项目 · [Disclaimer / 免责声明](Q20.DevKit-NOTICE.txt)
 
-For the simulator, get the current `main` branch in a fresh directory. If you already have the kit, start at its root. The [v1.2.0 downloads](https://github.com/Lukas711/Q20.DevKit/releases/tag/v1.2.0) support the ARM steps only.
+Get the [v1.3.0 downloads](https://github.com/Lukas711/Q20.DevKit/releases/tag/v1.3.0) or clone the release tag in a fresh directory. Both ARM and VM workflows are included.
 
-要使用模拟器，请在新目录获取 `main` 源码。若已有工具包，从其根目录开始即可。[v1.2.0 下载包](https://github.com/Lukas711/Q20.DevKit/releases/tag/v1.2.0)仅支持下方 ARM 流程。
+下载 [v1.3.0](https://github.com/Lukas711/Q20.DevKit/releases/tag/v1.3.0)，或在新目录克隆发布标签。两种方式均包含 ARM 和模拟器流程。
 
 ```bash
-git clone --branch main https://github.com/Lukas711/Q20.DevKit.git
+git clone --branch v1.3.0 https://github.com/Lukas711/Q20.DevKit.git
 cd Q20.DevKit
 ```
 
@@ -43,9 +43,9 @@ Use [PocketTally](examples/PocketTally/README.md) to add reset and save feedback
 
 ## Optional VM check · 可选虚拟机预检
 
-Use a `main` checkout for this step. The v1.2.0 downloads lack `simulator/q20sim.py`. Follow [setup](docs/simulator.md#english) in the kit root (`cd "$Q20_DEVKIT"`) first. With the VM ready, return to the generated TapBook project in the same shell. No device credentials are needed.
+Use v1.3.0 or newer for this step. Follow [setup](docs/simulator.md#english) in the kit root (`cd "$Q20_DEVKIT"`) first. With the VM ready, return to the generated TapBook project in the same shell. No device credentials are needed.
 
-这一步需使用 `main` 源码，v1.2.0 发布包不含模拟器脚本。先回到工具包根目录（`cd "$Q20_DEVKIT"`），完成[首次搭建](docs/simulator.md#简体中文)，等虚拟机就绪后在同一终端回到生成的 TapBook 目录。无需手机凭据。
+这一步使用 v1.3.0 或更新版本。先回到工具包根目录（`cd "$Q20_DEVKIT"`），完成[首次搭建](docs/simulator.md#简体中文)，等虚拟机就绪后在同一终端回到生成的 TapBook 目录。无需手机凭据。
 
 ```bash
 cd "$Q20_DEVKIT/../TapBook"

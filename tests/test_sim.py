@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import xml.etree.ElementTree as ET
 import zlib
 
@@ -25,6 +26,14 @@ class SimulatorTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.addCleanup(os.chdir, Path.cwd())
         os.chdir(temp.name)
+
+    def test_doctor_without_docker(self):
+        with mock.patch.dict(os.environ, {"PATH": "", "Q20_SIM_HOME": str(Path.cwd())}):
+            result = runpy.run_path(str(SIM_PATH))["cmd_doctor"](None)
+        self.assertFalse(result["ready"])
+        self.assertIn("docker", result["missing"])
+        self.assertFalse(result["running"])
+        self.assertEqual(result["snapshots"], [])
 
     def test_pins(self):
         pins = json.loads((ROOT / "simulator/pins.json").read_text(encoding="utf-8"))
