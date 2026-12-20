@@ -23,7 +23,7 @@ export BB10_JRE="$HOME/bb10-sdk/jre/jre"
 ./q20 doctor
 ```
 
-需要 Linux + Python 3.9+、GNU make、binutils 的 readelf、支持 32 位 x86 可执行文件的主机。若文件存在却无法启动，用 `file` 与 `ldd` 检查可信 SDK 中的 qmake。Fedora 旧记录用 glibc.i686、libstdc++.i686，具体以缺失库为准。退出 -31 或 159 时先在获准的宿主环境运行同一命令，勿盲目重装。Java 版本不符时指向随附 1.7，避免旧打包器调用 SecurityManager 失败。doctor 的 deploy=false 仅影响设备命令。doctor 能检查文件和版本，只有 build 能证实编译器和打包器整条链。
+需要 Linux + Python 3.9+、GNU make、binutils 的 readelf、支持 32 位 x86 可执行文件的主机。若文件存在却无法启动，用 `file` 与 `ldd` 检查可信 SDK 中的 qmake。Fedora 旧记录用 glibc.i686、libstdc++.i686，具体以缺失库为准。退出 -31 或 159 时先在获准的宿主环境运行同一命令，勿盲目重装。Java 版本不符时指向随附 1.7，避免旧打包器调用 SecurityManager 失败。doctor 的 deploy=false 仅影响设备命令。doctor 能检查文件和版本，只有 build 能证实编译器和打包器整条链。 Ubuntu 24.04 的一次观测中，装 libc6-i386、lib32stdc++6、lib32z1 后 doctor 与四种模板构建通过，见[模拟器观测记录](../evidence/simulator.md)。
 
 ## 文件放在哪里
 

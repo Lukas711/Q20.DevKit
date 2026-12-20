@@ -26,6 +26,7 @@ docs/device.md
 docs/hub.md
 docs/index.md
 docs/runtime.md
+docs/simulator.md
 docs/ui.md
 evidence/build-matrix-v1.1.1.json
 evidence/build-matrix-v1.1.json
@@ -33,6 +34,7 @@ evidence/build-matrix-v1.2.0.json
 evidence/build-matrix.json
 evidence/candidate.md
 evidence/device-v1.1.md
+evidence/simulator.md
 evidence/source-map.md
 evidence/validation-report.md
 examples/PocketTally/README.md
@@ -47,6 +49,9 @@ libraries/probe/bb10probe.hpp
 libraries/probe/cascades-dump.cpp
 libraries/probe/cascades-dump.hpp
 q20
+simulator/Dockerfile
+simulator/pins.json
+simulator/q20sim.py
 skills/q20-development/SKILL.md
 skills/q20-development/agents/openai.yaml
 skills/q20-development/assets/icon-large.png
@@ -79,6 +84,7 @@ tests/hub_caller.cpp
 tests/offline.sh
 tests/test_kit.py
 tests/test_release.py
+tests/test_sim.py
 tools/bundle.py
 tools/check_release.py
 tools/examples.sh

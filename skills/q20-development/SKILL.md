@@ -11,3 +11,4 @@ Q20.DevKit is an independent community project. It is not affiliated with, endor
 2. Read AGENTS.md and QUICKSTART.md there. Keep generated apps outside the skill directory. Use the kit CLI for creation, then the project's own CLI for build and test. Preserve existing project files.
 3. Follow docs/index.md for feature work and knowledge/symptoms.md for failures. Cite the version and limits in evidence/source-map.md when reporting hardware behavior.
 4. Stop at offline checks unless the user authorizes the specific device operations. Report the ordinary BAR path, ID, version, SHA-256, probe flag and untested behavior.
+5. Without a phone, docs/simulator.md describes an optional loopback-only simulator check. Report its results as simulator observations, never as device evidence, and never deliver an x86 build.

@@ -35,8 +35,25 @@
 | Hub 重装后动作不见 | 动作优先 register、失败再 update。账户仍先 update | SUPERSEDED，C2 |
 | 通知 InvalidRequest 2 或无振动 | 检查 post_notification、系统和应用通知策略，独立验证物理效果 | C2 |
 
+## 模拟器（S1，非设备证据）
+
+| 症状 | 优先检查与修复 | 验证与证据 |
+|---|---|---|
+| 启动停在 `START SERVICE: screen` | 通用 QEMU `vmware-svga` 缺少 3D 后端。改用 `qemu-vmvga` `3d=on,vgpu=9` + DXVK + Mesa llvmpipe | [模拟器](../docs/simulator.md)，S1，FAILED |
+| Runlevel 2 `bbio` 后停住且部署报 `peer not authenticated` | 勿用 `-cpu max`（内核 Halt）；勿用 `-smp 2`（早期崩溃）。改用 `-accel tcg -cpu Nehalem -smp 1` | [模拟器](../docs/simulator.md)，S1，FAILED |
+| `modelname` 不是 Classic / 启动成 1280×768 | 错过启动 33 s 处的 5 s 菜单窗口。通过 `pmemsave` 读 VGA 文本缓冲并选择菜单 `5` | `wait` 校验 `Classic [720x720]`，S1 |
+| 启动后不久 `NoHttpResponseException` 或 `peer not authenticated` | `Startup Completed` 后仍需等待数分钟待 `dtm-up.sh` 就绪。重复执行 `wait` 轮询 `-listDeviceInfo` | S1 |
+| 网卡无地址或 Slirp `Failed to send packet` | 对 `qemu-system-x86_64` 应用 1 字节 PCnet `BCR18.DWIO` 兼容性修补，并在 `-netdev user` 加 `restrict=on` | [模拟器](../docs/simulator.md)，S1 |
+| `savevm` 报 vmdk 不支持 live migration | 将 VMDK 基础盘转换为 qcow2 后再在其叠加盘上保存快照 | `setup` 自动转换，S1 |
+| 快照启动后截图不变 | `qemu-vmvga` 冷启动 `-loadvm` 不恢复宿主机 DXVK/SVGA3D 表面。改用 `state`/`ui` 检查；视觉截屏需冷启动并保持 VM 常驻 | S1 |
+| 首次 `deploy` 报 `installApp 未确认成功 (rc=0)` | 查 `build/sim/deploy.log`。已捕获一例回退完整包后 `Processing` 完毕无 `result::` 行并以 `rc=0` 静默退出（应用未安装）；重跑一次 `deploy` 可完成安装。新版工具已允许回退产生多条 `result::` 行并取最后一条校验 | S1 |
+| `install` success 但 `isAppRunning=false` 且无日志 | 首次启动可能弹出权限对话框。执行 `tap --frame 408 690` 后再 `launch` | S1 |
+| x86 构建报 `unrecognized command line option '-mthumb'` | SDK 的 `cascades10.prf` release 配置仅限 ARM。改用 `make -j4 debug` 构建 `Qnx/Elf` 调试版 | S1 |
+| `shell` 命令卡住不返回 | 客体 `devuser` 缺少 `printf`/`head`/`id`。使用内置 `echo` 输出分隔标记 | S1 |
+| `curl`/`openssl` 连部署端口握手失败 | 客体部署端口仅支持 TLS 1.0。使用 SDK 随附的 Java 版 `blackberry-deploy` | S1 |
+
 ## 为什么不提供某些模板
 
 - Headless 常驻服务缺少 v4 独立验证。带 run_when_backgrounded 的前台应用转后台有历史记录，不能用来承诺用户关闭后保持运行（T2、A2）。
-- 历史工具链 的模拟器路径与 ARM 设备包不同。x86 构建成功不能验证 Q20 输入、越狱环境、性能或设备安装。本工具只构建设备包（D1）。
+- 模拟器运行的是 x86 调试版 ELF，与设备上的 ARM Qnx/Cascades 入口不同。x86 构建或模拟器运行成功不能验证 Q20 输入、越狱环境、性能或设备安装。q20 仍只构建设备包（D1）。可选的[模拟器预检](../docs/simulator.md)只用于上机前排查逻辑与界面树（S1）。
 - BB10 工具包之外的 APK、固件和第三方 BAR 没有足够的原生工程证据。保留应用开发边界。

@@ -1,0 +1,23 @@
+{
+  "qemu": {
+    "url": "https://github.com/qemus/qemu-vmvga/releases/download/v1.03/qemu-system-x86_64",
+    "sha256": "ce36d097fd0954ba64462decd0b6ffc2d5448dcb843b76f3c535bfa790c21599",
+    "version": "qemu-vmvga v1.03 (QEMU 11.1.1)"
+  },
+  "pcnetPatch": {
+    "offset": 6552144,
+    "before": "6681a3702100007fff",
+    "after": "6681a370210000ffff",
+    "sha256": "a3000be09118c82075ecd381d9547a80065481d080a7f67803ba9560b70425dd",
+    "effect": "pcnet soft reset keeps BCR18.DWIO, which the BB10 guest driver expects"
+  },
+  "dxvk": {
+    "url": "https://github.com/doitsujin/dxvk/releases/download/v2.7.1/dxvk-native-2.7.1-steamrt-sniper.tar.gz",
+    "sha256": "bf0ebbc4bcdee52811b084abbedba51ccaaa304810ec633b76554e91957d2e20"
+  },
+  "runtimeImage": "q20sim-runtime:vmvga-1.03",
+  "simulator": {
+    "version": "10.3.1.995",
+    "observedExtentSha256": {"BlackBerry10Simulator-s001.vmdk": "4f96b9aeff953100532c6637bae942bb26230d13bd532594bbcb46fe72ee347f"}
+  }
+}
