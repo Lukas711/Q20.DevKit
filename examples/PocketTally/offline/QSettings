@@ -1,0 +1,27 @@
+#include <cassert>
+#include <cstring>
+class QSettings {
+public:
+    enum Status { NoError };
+    static int disk, writes;
+    QSettings(const char *org, const char *app) : cached(disk) {
+        assert(!strcmp(org,"org.example.pockettally") && !strcmp(app,"PocketTally"));
+    }
+    struct Number {
+        int data;
+        int toInt() const { return data; }
+    };
+    Number value(const char* key, int def) const {
+        assert(!strcmp(key,"count"));
+        Number n = {disk < 0 ? def : disk};
+        return n;
+    }
+    void setValue(const char* key, int n) {
+        assert(!strcmp(key, "count"));
+        cached=n;
+    }
+    void sync() { disk=cached; ++writes; }
+    Status status() const {return NoError;}
+private:
+    int cached;
+};

@@ -1,0 +1,6 @@
+#define Q_OBJECT
+#define Q_PROPERTY(x)
+#define Q_INVOKABLE
+#define signals public
+#define emit
+class QObject { public: QObject(QObject*) {} };

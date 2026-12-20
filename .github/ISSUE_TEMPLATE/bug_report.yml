@@ -1,0 +1,24 @@
+name: Bug report
+description: Reproduce a failure using sanitized data
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Kit version, host, SDK and template
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal steps, expected and observed results
+      description: Replace addresses and private paths. Omit keys, passwords, real messages and raw logs.
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where did this fail?
+      options:
+        - Host checks
+        - Build or packaging
+        - Installation or device use

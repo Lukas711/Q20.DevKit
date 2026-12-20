@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+"""Q20.DevKit | Independent community tools for BlackBerry Classic Q20, jailbreak v4. No affiliation with BlackBerry Limited."""
+import argparse
+import fcntl
+import hashlib
+import http.client
+import ipaddress
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+import zipfile
+
+KIT = Path(__file__).resolve().parent
+CONFIG = Path("q20.json")
+OUT = Path("build")
+KINDS = ("minimal", "standard", "network", "hub")
+NS = "{http://www.qnx.com/schemas/application/1.0}"
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def validate(cfg):
+    require(re.fullmatch("[A-Za-z][A-Za-z0-9]{0,39}", cfg["name"]), "名称须为字母开头的 1–40 位英文或数字")
+    require(re.fullmatch(r"[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*)+", cfg["id"]),
+            "请设置带命名空间的 ID，如 org.example.counter")
+    require(cfg["template"] in KINDS and type(cfg["port"]) is int and 1024 <= cfg["port"] <= 65534, "模板或端口无效")
+
+
+def new(args):
+    cfg = dict(name=args.name, id=args.id or "org.example." + args.name.lower(),
+               template=args.template, port=args.port)
+    validate(cfg)
+    dest = Path(args.target or args.name)
+    base = KIT / "templates"
+    require((base / "common").is_dir(), "请用 Q20.DevKit 根目录的 q20 new 创建新工程")
+    require(not dest.is_symlink() and (not dest.exists() or not any(dest.iterdir())), "目标目录非空或为符号链接")
+    dest.mkdir(parents=True, exist_ok=True)
+    app = dest / "app"
+    shutil.copytree(base / "common", app)
+    shutil.copytree(base / cfg["template"], app, dirs_exist_ok=True)
+    shutil.copytree(KIT / "libraries/probe", app / "probe")
+    for path in app.rglob("*"):
+        if path.suffix in (".cpp", ".hpp", ".qml", ".pro", ".xml", ".pri"):
+            path.write_text(path.read_text().replace("@NAME@", cfg["name"]).replace("@ID@", cfg["id"]))
+    shutil.copyfile(KIT / "LICENSE", app / "Q20.DevKit-LICENSE.txt")
+    shutil.copyfile(KIT / "Q20.DevKit-NOTICE.txt", app / "Q20.DevKit-NOTICE.txt")
+    shutil.copy2(KIT / "q20", dest)
+    shutil.copy2(KIT / "templates/PROJECT.md", dest / "AGENTS.md")
+    (dest / CONFIG).write_text(json.dumps(cfg, indent=2) + "\n")
+    (dest / ".gitignore").write_text("/build/\n*.local.env\n__pycache__/\n")
+    return {"project": str(dest.resolve()), **cfg}
+
+
+def environment():
+    ndk = Path(os.getenv("BB10_NDK", Path.home() / "bb10-sdk/ndk")).expanduser().resolve()
+    jre = Path(os.getenv("BB10_JRE", Path.home() / "bb10-sdk/jre/jre")).expanduser().resolve()
+    host = ndk / "host_10_3_1_12/linux/x86"
+    target = ndk / "target_10_3_1_995/qnx6"
+    env = os.environ.copy()
+    for key in ("BB10_PASSWORD", "QMAKESPEC", "QTDIR", "Q20_PROBE", "QMAKEFEATURES"):
+        env.pop(key, None)
+    env.update(QNX_HOST=str(host), QNX_TARGET=str(target), JAVA_HOME=str(jre),
+               MAKEFLAGS="-I" + str(target / "usr/include"),
+               PATH=f"{jre}/bin:{host}/usr/bin:" + env["PATH"], LC_ALL="C")
+    return env
+
+
+def execute(cmd, env, cwd=None):
+    result = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, errors="replace")
+    if result.returncode:
+        hint = "；旧版 32 位工具被 seccomp 拦截，请在允许该工具的宿主环境重试" if result.returncode in (-31, 159) else ""
+        raise ValueError(f"{cmd[0]} 退出 {result.returncode}{hint}\n{result.stdout[-3000:]}")
+    return result.stdout
+
+
+def doctor(env):
+    tools = Path(env["QNX_HOST"]) / "usr/bin"
+    spec = Path(env["QNX_TARGET"]) / "usr/share/qt4/mkspecs/blackberry-armv7le-qcc"
+    missing = [str(p) for p in [tools / t for t in ("qmake", "qcc", "moc", "blackberry-nativepackager")]
+               + [Path(env["JAVA_HOME"]) / "bin/java"] if not os.access(p, os.X_OK)]
+    missing.extend(t for t in ("make", "readelf") if not shutil.which(t, path=env["PATH"]))
+    if not spec.is_dir():
+        missing.append(str(spec))
+    require(not missing, "缺少 " + ", ".join(missing) + "，检查 BB10_NDK、BB10_JRE 和 32 位依赖")
+    version = execute(["qmake", "-v"], env)
+    java = execute(["java", "-version"], env).splitlines()[0]
+    require("4.8." in version and '"1.7.' in java, "此配置只验证过 Qt 4.8 和随附 JRE 7")
+    return dict(host=env["QNX_HOST"], target=env["QNX_TARGET"], qt=version.strip(), java=java,
+                deploy=os.access(tools / "blackberry-deploy", os.X_OK))
+
+
+def descriptor(cfg, path):
+    root = ET.parse(path).getroot()
+    require(root.findtext(NS+"id") == cfg["id"], "清单 ID 与 q20.json 不匹配")
+    require(root.findtext(NS+"platformArchitecture") == "armle-v7" and
+            root.findtext(NS+"entryPointType") == "Qnx/Cascades", "目标架构或入口类型错误")
+    entries = [a for a in root.findall(NS+"asset") if a.get("entry") == "true"]
+    so = cfg["name"] + ".so"
+    require(len(entries) == 1 and entries[0].text == so and entries[0].get("path") == "arm/o.le-v7/"+so
+            and entries[0].get("type") == "Qnx/Cascades", "检查入口 asset 路径、类型及名称")
+    require(any(p.text == "run_native" and p.get("system") == "true" for p in root.findall(NS+"permission")),
+            "缺少系统权限 run_native")
+    require(any(a.text == "assets/main.qml" for a in root.findall(NS+"asset")), "清单漏列 assets/main.qml，将导致黑屏")
+    return root
+
+
+def inspect(cfg, bar, probe):
+    with zipfile.ZipFile(bar) as z:
+        names = z.namelist()
+        require(len(set(names)) == len(names) and z.testzip() is None, "BAR 重复条目或 CRC 损坏")
+        require(not any(re.match(r"META-INF/.*\.(SF|RSA|DSA|EC)$", n, re.I) for n in names), "发现签名文件")
+        meta = dict(line.split(": ", 1) for line in z.read("META-INF/MANIFEST.MF").decode().splitlines() if ": " in line)
+        so = "native/" + cfg["name"] + ".so"
+        require(meta["Package-Name"] == cfg["id"] and meta["Package-Architecture"] == "armle-v7"
+                and meta["Entry-Point-Type"] == "Qnx/Cascades" and meta["Entry-Point"].endswith("app/"+so)
+                and "run_native" in meta["Entry-Point-System-Actions"].split(","), "MANIFEST 与工程目标不符")
+        if probe:
+            require("access_internet" in meta.get("Entry-Point-User-Actions", "").split(","), "探针缺少网络权限")
+        require(z.read("native/assets/main.qml").strip() and z.read("native/icon.png"), "QML 或图标为空")
+        icon = Path("app/icon.png")
+        if icon.is_file():
+            require(z.read("native/icon.png") == icon.read_bytes(), "BAR 图标和 app/icon.png 不一致")
+        for filename in ("Q20.DevKit-LICENSE.txt", "Q20.DevKit-NOTICE.txt"):
+            notice = Path("app") / filename
+            if notice.is_file():
+                require(z.read("native/" + filename) == notice.read_bytes(),
+                        f"BAR 内的 {filename} 与工程不一致")
+        binary = z.read(so)
+        marker = b"wrong probe key" in binary and b"X-Q20-Key:" in binary
+        require(marker == probe and (not probe or b"/cmd/" in binary), "诊断路由与构建模式不符")
+        with tempfile.TemporaryDirectory(dir=OUT) as d:
+            lib = Path(d) / "entry.so"
+            lib.write_bytes(binary)
+            report = execute(["readelf", "-h", "--dyn-syms", "-W", str(lib)], environment())
+        require(re.search(r"Machine:\s+ARM\b", report) and re.search(r"Type:\s+DYN\b", report)
+                and "little endian" in report, "期望 ARM 小端共享库")
+        require(re.search(r"FUNC\s+GLOBAL\s+DEFAULT\s+\d+\s+main$", report, re.M), "未导出 main，检查 Q_DECL_EXPORT")
+        return dict(id=meta["Package-Name"], version=meta["Package-Version"], probe=probe,
+                    sha256=hashlib.sha256(bar.read_bytes()).hexdigest(), bar=str(bar))
+
+
+def fingerprint():
+    h = hashlib.sha256()
+    for f in [CONFIG, *sorted(Path("app").rglob("*"))]:
+        require(not f.is_symlink(), f"app/ 内不接受外部链接 {f}")
+        if f.is_file():
+            h.update(str(f).encode() + b"\0" + hashlib.sha256(f.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def build(cfg, probe, env):
+    doctor(env)
+    source = fingerprint()
+    name = cfg["name"]
+    root = descriptor(cfg, "app/bar-descriptor.xml")
+    counter = OUT / "counter"
+    number = max(int(root.findtext(NS+"buildId")), int(counter.read_text())+1 if counter.exists() else 1)
+    require(1 <= number <= 65535, "buildId 超界，发布新版本后重新设定 build/counter")
+    stamp = f"b{number}_{time.time_ns()}"
+    env.update(BB10_BUILD_STAMP=stamp, Q20_PROBE=str(cfg["port"] if probe else 0))
+    with tempfile.TemporaryDirectory(prefix="q20-") as d:
+        work = Path(d) / "app"
+        shutil.copytree("app", work)
+        if probe:
+            token = secrets.token_hex(24)
+            (work / "probe/key.hpp").write_text('#define Q20_KEY "' + token + '"\n')
+        desc = work / "bar-descriptor.xml"
+        root.find(NS+"buildId").text = str(number)
+        if probe and not any(p.text == "access_internet" for p in root.findall(NS+"permission")):
+            ET.SubElement(root, NS+"permission").text = "access_internet"
+        ET.register_namespace("", NS[1:-1])
+        ET.ElementTree(root).write(desc, encoding="utf-8", xml_declaration=True)
+        log = OUT / "build.log"
+        log.write_text("")
+        def run(cmd):
+            with log.open("a") as file:
+                file.write(" ".join(cmd)+"\n")
+                file.flush()
+                rc = subprocess.call(cmd, env=env, cwd=work, stdout=file, stderr=subprocess.STDOUT)
+            require(rc == 0, f"{cmd[0]} 退出 {rc}，详见 {log}\n" + log.read_text(errors="replace")[-2400:])
+        run(["qmake", "-spec", "blackberry-armv7le-qcc", "CONFIG+=device", "app.pro"])
+        run(["make", "-j4"])
+        target = work / "arm/o.le-v7"
+        target.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(work / "o.le-v7" / (name+".so"), target)
+        filename = name + (".probe.bar" if probe else ".bar")
+        run(["blackberry-nativepackager", "-package", filename, desc.name])
+        info = inspect(cfg, work / filename, probe)
+        require(source == fingerprint(), "构建中源文件改变，请重试")
+        info.update(bar=str(OUT / filename), stamp=stamp, source=source)
+        shutil.copyfile(work / filename, OUT / (filename+".part"))
+        (OUT / (filename+".part")).replace(OUT / filename)
+        if probe:
+            key = OUT / "probe.key"
+            with key.open("w") as f:
+                os.fchmod(f.fileno(), 0o600)
+                f.write(token)
+        counter.write_text(str(number))
+        (OUT / "latest.json").write_text(json.dumps(info, indent=2)+"\n")
+        return info
+
+
+def latest(cfg):
+    info = json.loads((OUT / "latest.json").read_text())
+    bar = OUT / (cfg["name"] + (".probe.bar" if info["probe"] else ".bar"))
+    require(info["source"] == fingerprint(), "源文件已更改，请先重新构建")
+    require(inspect(cfg, bar, info["probe"]).items() <= info.items(), "BAR 与构建记录不匹配")
+    return info
+
+
+def parse_result(op, rc, output):
+    tokens = re.findall(r"^result::([^\r\n]+)", output, re.M)
+    success = {"terminateApp": "Terminated|Invalid", "installApp": "success",
+               "launchApp": r"(running,)?[1-9]\d*", "isAppRunning": "true|false"}
+    require(rc == 0 and len(tokens) == 1 and re.fullmatch(success[op], tokens[0].strip()),
+            f"{op} 未确认成功 (rc={rc})，请检查设备、权限和版本")
+    return tokens[0].strip()
+
+
+def device(cfg, info, action, env, card=False):
+    require(not card or cfg["template"] == "hub", "--card 只适用于 Hub 模板")
+    require(os.getenv("BB10_DEVICE"), "缺少 BB10_DEVICE（IPv4）")
+    host = str(ipaddress.IPv4Address(os.environ.get("BB10_DEVICE", "")))
+    def request(path):
+        conn = http.client.HTTPConnection(host, cfg["port"] + int(card), timeout=4)
+        try:
+            conn.request("GET", path, headers={"X-Q20-Key": (OUT / "probe.key").read_text().strip()})
+            response = conn.getresponse()
+            require(response.status == 200, f"探针 HTTP {response.status}")
+            return response.read().decode()
+        finally:
+            conn.close()
+
+    def probe():
+        identity = json.loads(request("/env"))
+        require(identity.get("appId") == cfg["id"] and identity.get("buildStamp") == info["stamp"],
+                "探针 ID 或构建标记不符，请检查旧实例、buildId 和端口")
+        return identity
+
+    if action in ("logs", "env", "state", "ui", "routes"):
+        require(info["probe"], "仅限 --probe 构建")
+        identity = probe()
+        if action == "env":
+            return identity
+        if action == "routes":
+            return json.loads(request("/help"))
+        if action == "logs":
+            return {"log": request("/")}
+        if action == "ui":
+            require(json.loads(request("/state")).get("app.state") == "ready", "界面未就绪，请查 state 和 logs")
+            return json.loads(json.loads(request("/cmd/ui.dump"))["result"])
+        return json.loads(request("/state"))
+
+    require(os.access(env["JAVA_HOME"]+"/bin/java", os.X_OK), "检查 BB10_JRE")
+    pw = os.environ.get("BB10_PASSWORD")
+    require(pw, "缺少 BB10_PASSWORD")
+    def deploy(op):
+        cmd = [env["QNX_HOST"]+"/usr/bin/blackberry-deploy", "-"+op, "-device", host, "-password", pw, info["bar"]]
+        try:
+            p = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
+        except subprocess.TimeoutExpired:
+            raise ValueError(op + " 超时，请先检查设备状态") from None
+        return parse_result(op, p.returncode, p.stdout.decode(errors="replace"))
+    if action == "status":
+        return {"running": deploy("isAppRunning") == "true"}
+    if action != "launch":
+        deploy("terminateApp")
+        deploy("installApp")
+    pid = deploy("launchApp")
+    time.sleep(2)
+    require(deploy("isAppRunning") == "true", "启动后进程已退出，检查入口、依赖和 QML")
+    result = {"pid": pid, "running": True, "versionVerified": False}
+    if info["probe"]:
+        for attempt in range(5):
+            try:
+                probe()
+                result["versionVerified"] = True
+                state = json.loads(request("/state")).get("app.state")
+                require(state == "ready", f"应用状态 {state}，请用 logs 检查 QML")
+                result["state"] = state
+                break
+            except OSError:
+                if attempt == 4:
+                    raise
+                time.sleep(1)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("doctor", help="仅检查本机 SDK")
+    create = sub.add_parser("new", help="在空目录生成独立工程")
+    create.add_argument("name")
+    create.add_argument("--id")
+    create.add_argument("--target")
+    create.add_argument("--template", choices=KINDS, default="standard")
+    create.add_argument("--port", type=int, default=9099)
+    help_text = {
+        "build": "离线编译、打包并检查", "package": "等同于 build，会递增版本号",
+        "test": "离线复查最近一次产物", "deploy": "停止同 ID 实例，安装最近一包并启动",
+        "run": "构建并部署", "launch": "启动最近一包对应的应用", "status": "查询设备进程",
+        "logs": "探针日志", "state": "探针状态", "env": "探针构建信息",
+        "ui": "探针界面树", "routes": "探针接口清单",
+    }
+    for cmd, help_line in help_text.items():
+        p = sub.add_parser(cmd, help=help_line)
+        if cmd in ("build", "package", "run"):
+            p.add_argument("--probe", action="store_true", help="含局域网诊断服务，仅供隔离测试网络")
+        if cmd in ("logs", "env", "state", "ui", "routes"):
+            p.add_argument("--card", action="store_true", help="查询 Hub Card 独立探针")
+        if cmd not in ("build", "package", "test"):
+            p.add_argument("--device-ok", action="store_true", help="仅在用户确认本次真机操作后传入")
+    args = parser.parse_args()
+    env = environment()
+    if args.cmd == "doctor":
+        return doctor(env)
+    if args.cmd == "new":
+        return new(args)
+    require(getattr(args, "device_ok", True), "真机操作需要本次用户授权和 --device-ok")
+    require(CONFIG.is_file(), "请在生成的工程根目录运行")
+    require(not OUT.is_symlink(), "build 不能是符号链接")
+    cfg = json.loads(CONFIG.read_text())
+    validate(cfg)
+    OUT.mkdir(exist_ok=True)
+    with (OUT / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if args.cmd in ("build", "package", "run"):
+            info = build(cfg, args.probe, env)
+        else:
+            info = latest(cfg)
+        if args.cmd in ("build", "package", "test"):
+            return info
+        return device(cfg, info, args.cmd, env, getattr(args, "card", False))
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(main(), ensure_ascii=False, indent=2))
+    except (ValueError, OSError, KeyError, TypeError, ET.ParseError, zipfile.BadZipFile, http.client.HTTPException) as err:
+        print(json.dumps({"error": str(err)}, ensure_ascii=False), file=sys.stderr)
+        sys.exit(1)

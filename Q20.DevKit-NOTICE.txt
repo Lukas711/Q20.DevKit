@@ -1,0 +1,5 @@
+Q20.DevKit is an independent community project. It is not affiliated with, endorsed by, sponsored by or otherwise authorized by BlackBerry Limited.
+BlackBerry and related trademarks belong to their respective owners. Product names are used only to identify compatible devices and platforms.
+
+Q20.DevKit 是独立的社区项目，与 BlackBerry Limited 无关联，未获得其认可、赞助或授权。
+BlackBerry 及相关商标归各自权利人所有。产品名称仅用于说明兼容的设备和平台。

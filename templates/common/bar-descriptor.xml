@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<qnx xmlns="http://www.qnx.com/schemas/application/1.0">
+    <id>@ID@</id>
+    <name>@NAME@</name>
+    <versionNumber>0.1.0</versionNumber>
+    <buildId>1</buildId>
+    <description>Classic application</description>
+    <author>@NAME@</author>
+    <initialWindow><autoOrients>false</autoOrients></initialWindow>
+    <entryPointType>Qnx/Cascades</entryPointType>
+    <platformArchitecture>armle-v7</platformArchitecture>
+    <asset path="arm/o.le-v7/@NAME@.so" entry="true" type="Qnx/Cascades">@NAME@.so</asset>
+    <asset path="main.qml">assets/main.qml</asset>
+    <asset path="Q20.DevKit-LICENSE.txt">Q20.DevKit-LICENSE.txt</asset>
+    <asset path="Q20.DevKit-NOTICE.txt">Q20.DevKit-NOTICE.txt</asset>
+    <icon><image>icon.png</image></icon>
+    <asset path="icon.png">icon.png</asset>
+    <permission system="true">run_native</permission>
+    <env var="LD_LIBRARY_PATH" value="app/native/lib:/usr/lib/qt4/lib"/>
+</qnx>
