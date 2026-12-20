@@ -39,6 +39,10 @@ cd ../TapBook
 
 1.1.1 修正探针识别 Hub 调用来源的逻辑，仍待真机正例复验。物理键盘、焦点及运行时行为应在具体应用中另行确认。
 
+## 先在模拟器里预检（可选）
+
+手边没有真机？`python3 simulator/q20sim.py` 可在 Docker 内的 QEMU 启动 BB10 10.3.1 Classic 720 × 720 模拟器，构建工程的 x86 调试版并通过回环端口使用同样的探针查询。内存快照可将纯软件模拟冷启动从约 20–40 分钟缩短到 1 分钟内。SDK 和模拟器磁盘镜像需由用户自行准备。模拟器结果不是设备证据，x86 构建也不对外交付。详见[模拟器预检指南](docs/simulator.md)。
+
 ## 使用 Agent
 
 从 [AGENTS.md](AGENTS.md) 开始。可用 Q20_DEVKIT 指向工具包根目录。支持 Skill 的客户端可将 `Q20.DevKit-skill-v1.2.0.tar.gz` 解到空目录，安装其中的 `q20-development` 文件夹。`assets/Q20.DevKit` 已包含工具包。两种方式均需独立 SDK。

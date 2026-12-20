@@ -39,6 +39,10 @@ Pass `--template NAME` to `new`. All four have [ordinary and diagnostic builds](
 
 The 1.1.1 diagnostic fix for recognizing a system Hub caller still needs a positive device retest. A successful build alone says nothing about physical input or runtime behavior.
 
+## Check in a simulator first (optional)
+
+No phone at hand? `python3 simulator/q20sim.py` boots the BB10 10.3.1 Classic 720 × 720 simulator under QEMU in Docker, builds an x86 debug variant of your project and exposes the same probe queries on loopback. Snapshots cut the software-emulated cold boot from about 20–40 minutes to under a minute. You supply the SDK and the simulator disk image. Simulator results are not device evidence and x86 builds are never delivered. See the [simulator guide](docs/simulator.md) (Chinese).
+
 ## Work with an agent
 
 Start with [AGENTS.md](AGENTS.md). Point `Q20_DEVKIT` to the kit root if working elsewhere. For a skill-enabled client, extract `Q20.DevKit-skill-v1.2.0.tar.gz` into a fresh directory and install its `q20-development` folder. The skill includes the kit in `assets/Q20.DevKit`. Either distribution requires a separate SDK.

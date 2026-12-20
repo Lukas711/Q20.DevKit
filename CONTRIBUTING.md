@@ -6,7 +6,7 @@ Reproduce the issue in a fresh generated project. State the kit version, templat
 
 From a clean kit root run `bash tests/offline.sh` with Python 3.9+, Bash, GNU coreutils, tar and g++. It tests the CLI, model and release tools, then checks both extracted archives. It requires no SDK or device. Use a fresh checkout for packaging. Generate application projects outside the kit.
 
-With an installed SDK run `./q20 doctor` and `bash tests/build.sh`. The latter creates eight local builds under .work and retains private diagnostic keys. Keep those files local. Update the [evidence index](evidence/source-map.md) and record the scope of any device tests. See [device procedures](docs/acceptance.md).
+With an installed SDK run `./q20 doctor` and `bash tests/build.sh`. The latter creates eight local builds under .work and retains private diagnostic keys. Keep those files local. Update the [evidence index](evidence/source-map.md) and record the scope of any device tests. See [device procedures](docs/acceptance.md). The optional simulator tool has offline unit tests in tests/test_sim.py. Its live workflow needs Docker and user-supplied images; record simulator observations separately from device results, see [simulator guide](docs/simulator.md).
 
 ## Prepare a candidate
 

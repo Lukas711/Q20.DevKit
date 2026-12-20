@@ -7,6 +7,7 @@ BlackBerry Classic Q20 越狱 v4 由设备所有者确认。没有读取系统�
 | DEVICE-VERIFIED | 指定机型和越狱版本上实际观测的行为 |
 | BUILD-VERIFIED | 真实 SDK 完成编译、BAR 打包和产物检查 |
 | HOST-TESTED | 开发主机运行的逻辑或工具测试，包括模拟响应 |
+| SIMULATOR-OBSERVED | BB10 10.3.1.995 x86 模拟器中的观测。不是设备证据，不能替代 DEVICE-VERIFIED |
 | HISTORICAL | 旧项目的实现或实验记录，系统版本或测试条件可能不同 |
 | UNVERIFIED | 尚无对应条件下的验证 |
 
@@ -20,6 +21,7 @@ FAILED 标出失败对照。SUPERSEDED 标出已被后续证据取代的做法�
 | V2 | [1.1 · network](device-v1.1.md) 两次 HTTPS HEAD 成功 |
 | V3 | [1.1 · hub](device-v1.1.md) 重复发布后一个账户一条消息，用户从 Hub 打开并返回。1.1.1 修正调用来源分类，正例仍待真机复验 |
 | H1 | [1.2.0 · 发布验证](candidate.md) 本地构建、回归与分发验证 |
+| S1 | [未发布 · 模拟器](simulator.md) 模板的 x86 调试版在 Classic 720×720 模拟器运行，含探针、输入注入、快照与失败对照 |
 
 ## HISTORICAL · 历史经验
 

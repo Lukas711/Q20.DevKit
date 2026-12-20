@@ -19,3 +19,7 @@ Use [topic index](docs/index.md) for input, media, storage and system integratio
 For authorized installation or diagnostics read [Device](docs/device.md). Use synthetic data on an isolated network. Never distribute a probe BAR or uninstall by default. For network and Hub see [Acceptance](docs/acceptance.md). A broker round trip alone cannot prove a real Hub tap.
 
 For kit changes follow [Contributing](CONTRIBUTING.md). Record host, build and device results separately.
+
+## Simulator (optional)
+
+Without a phone, or before asking for device time, [Simulator](docs/simulator.md) runs an x86 debug build of a generated project in a loopback-only BB10 10.3.1 Classic simulator with `python3 simulator/q20sim.py`. Use it to check logic, logs and the UI tree. It needs Docker, the SDK and a simulator disk image the user supplies. Report its results as simulator observations, never as device evidence. Never deliver or install an x86 simulator BAR. Simulator commands do not replace device authorization.
