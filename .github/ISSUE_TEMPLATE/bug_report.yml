@@ -1,24 +1,25 @@
-name: Bug report
-description: Reproduce a failure using sanitized data
+name: Bug report · 故障反馈
+description: Reproduce a failure using sanitized data · 用脱敏数据复现问题
 body:
   - type: input
     id: environment
     attributes:
-      label: Kit version, host, SDK and template
+      label: Kit version or commit, host, SDK and template · 工具包版本或提交、主机、SDK 和模板
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
-      label: Minimal steps, expected and observed results
-      description: Replace addresses and private paths. Omit keys, passwords, real messages and raw logs.
+      label: Minimal steps, expected and observed results · 最小步骤、预期及实际结果
+      description: Replace addresses and private paths. Omit keys, passwords, real messages and raw logs. · 替换地址和私有路径，移除密钥、密码、真实消息和原始日志
     validations:
       required: true
   - type: dropdown
     id: stage
     attributes:
-      label: Where did this fail?
+      label: Where did this fail? · 故障出现在哪一步？
       options:
-        - Host checks
-        - Build or packaging
-        - Installation or device use
+        - Host checks · 主机检查
+        - Build or packaging · 构建或打包
+        - Simulator pre-check · 模拟器预检
+        - Installation or device use · 真机安装或使用

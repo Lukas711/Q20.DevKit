@@ -1,8 +1,83 @@
-# 模拟器观测记录（S1）
+# S1 · Simulator observations · 模拟器观测记录
 
-本记录仅包含 x86 模拟器与主机观测结果，**不是真机证据**，不能替代 `DEVICE-VERIFIED`。已去除本机路径、内网地址、设备标识/PIN、进程号与临时探针密钥。
+[English](#english) · [简体中文](#简体中文)
 
-## 环境与组件
+## English
+
+This record covers host and x86 observations only. It cannot count as DEVICE-VERIFIED. Local paths, private addresses, device IDs, PINs, process IDs and probe keys were removed. See the [reproduction guide](../docs/simulator.md#english).
+
+### Environment and components
+
+- 2026-12-20, kit 1.2.0 plus the then-unreleased simulator-integration changes.
+- Ubuntu 24.04 x86_64 with Docker, four vCPUs, 15 GB RAM, no /dev/kvm or GPU. Ubuntu 32-bit dependencies were libc6-i386, lib32stdc++6 and lib32z1.
+- The observed third-party image `accupara/bbndk:latest` (`sha256:91268df2ead23a6fa9c17b600ffc6e04bf6b38eaa97f6a48c2f59ffc221ae6d2`) contained host 10.3.1.12, target 10.3.1.995, Qt 4.8.6 and Java 1.7.0_51. It is unofficial and neither provided nor endorsed here. Verify your rights before use.
+- `BlackBerry10Simulator-s001.vmdk` SHA-256 was `4f96b9aeff953100532c6637bae942bb26230d13bd532594bbcb46fe72ee347f`.
+- `q20sim-runtime:vmvga-1.03` used Debian 13, libvirglrenderer1 1.3.0-1 and Mesa llvmpipe. [Runtime pins](../simulator/pins.json) record qemu-vmvga v1.03 (QEMU 11.1.1) `ce36d097fd0954ba64462decd0b6ffc2d5448dcb843b76f3c535bfa790c21599`, after the one-byte PCnet fix `a3000be09118c82075ecd381d9547a80065481d080a7f67803ba9560b70425dd`, and DXVK native 2.7.1 `bf0ebbc4bcdee52811b084abbedba51ccaaa304810ec633b76554e91957d2e20`.
+
+### Results with simulator/q20sim.py
+
+| Level | Case | Observation |
+|---|---|---|
+| HOST-TESTED | Offline suite | 12 new tests in tests/test_sim.py. All 35 passed, 91 files reviewed and 14 core tests passed in each extracted distribution |
+| BUILD-VERIFIED | ARM matrix | After installing the three 32-bit packages, tests/build.sh built all eight ARMv7 BARs for minimal, standard, network and hub |
+| BUILD-VERIFIED | x86 probes | Intel 80386 Qnx/Elf via build --probe. SimCheck 4.7 s, MinCheck 4.0 s, NetCheck 4.4 s, HubCheck 5.5 s |
+| BUILD-VERIFIED | Coexistence | With build/sim/ present in SimCheck, `./q20 build && ./q20 test` still produced an ordinary probe=false ARM BAR |
+| SIMULATOR-OBSERVED | Setup | Download, check, patch, extract, image build and qcow2 conversion took 29.6 s with knownImage=true. doctor ready=true. Separate directory with image cache took 35.8 s |
+| SIMULATOR-OBSERVED | Idle cold boot | Isolated Q20_SIM_HOME. Classic selected at 41.5 s. No early Java deployer. END SERVICE final at 406.88 s, Startup Completed at 1205.07 s, deployment ready at 1563 s (~26.1 min) |
+| SIMULATOR-OBSERVED | Earlier busy cold boot | pmemsave selected BB10Classic720x720 at 41.1 s. Final service at 981.86 s, startup at 1769.04 s. Concurrent tests/build.sh, four x86 builds, one ARM build and polling every 5 s |
+| SIMULATOR-OBSERVED | Busy deployment | NoHttpResponseException around 2093 s. At ~2207 s (36.8 min) wait reported ready, Classic [720x720], 10.3.1.995, 720x720, DPI 295 and devMode=true |
+| SIMULATOR-OBSERVED | Snapshot | save classic_ready 8.8 s (680 MiB), load in place 3.0 s. Fixing the `--` snapshot ID pattern restored snapshots/status output |
+| SIMULATOR-OBSERVED | SimCheck, standard | Deploy succeeded on retry in 80.2 s. env, state, routes and ui showed Qt 4.8.6 and ready. tap 168 132 changed 次数 0 to 次数 1. Logs, key spc, live 816 × 840 PNG, uname (x86pc_BB10Classic720x720 x86), slog2 (physical keyboard unavailable), applog (empty with in-memory logging), gdb (13 threads and stack) worked |
+| SIMULATOR-OBSERVED | MinCheck | 91.4 s, ready, 你好，MinCheck |
+| SIMULATOR-OBSERVED | NetCheck | First install failed. Manual retry synced a 15870-byte mini-BAR. Next deploy 56.9 s, ready, network.started=0, 等待请求 and 检查 example.org |
+| SIMULATOR-OBSERVED | HubCheck | 106.9 s, ready, hub.card=0, hub.published=0, 本地演示 and 创建 Hub 测试账户和条目 |
+| SIMULATOR-OBSERVED | Snapshot boot | 8.0 s start plus 16.9 s wait. SimCheck deployed in 100.0 s with ready and a UI tree. Screenshot live=false, frozen at the earlier 10:39 AM home screen |
+| SIMULATOR-OBSERVED | Eleven first installs | Seven snapshot runs FlakeA–G gave one success each (six mini transfers ~15.9 KB in 9–14 s, one full 403838 B in 50 s). On a clean cold boot NetCheck 70.6 s and HubCheck 84.4 s used the fast path. MinCheck 116.1 s succeeded on fallback. SimCheck failed, then installed in 26.9 s on retry and launched with isAppRunning=true. HubCheck still held port 9099 so the probe returned 403 |
+| FAILED | Silent fallback | Early SimCheck and NetCheck errors lacked raw receipts. The captured SimCheck run below ended at Processing with rc=0 and no result tokens. listInstalledApps confirmed absence. The earlier double-result hypothesis was unconfirmed |
+| UNVERIFIED | External HTTPS and Hub | Restricted guest networking. No HEAD request, account publication or card invocation attempted |
+| UNVERIFIED | Hardware | No KVM, physical keyboard, optical trackpad or toolbar-key checks. No hardware equivalence established |
+
+Redacted SimCheck receipt with package suffix removed.
+
+```text
+== terminateApp rc=0 seconds=25.0
+result::Invalid
+== installApp rc=0 seconds=79.2
+Info: Obtained qconn connection
+Info: Sending request: INSTALL
+Info: Action: Install
+Info: File size: 15870
+Info: Processing 15870 bytes
+Info: Begin device to host file sync
+Info: Failed to extract manifest from device
+Info: Sending request: INSTALL
+Info: Action: Install
+Info: File size: 403843
+Info: Processing 403843 bytes
+```
+
+### Earlier manual controls on the same day
+
+| Level | Case | Result |
+|---|---|---|
+| SIMULATOR-OBSERVED | Cold | Startup 1094–1216 s. Deployment ready 80–270 s later |
+| SIMULATOR-OBSERVED | Snapshot | savevm 4.1 s (682 MiB). Cold -loadvm reached QMP at 8.5 s, telnet at 12.7 s and deploy at ~36 s. In-place loadvm 1.86 s |
+| SIMULATOR-OBSERVED | Deploy and launch | 44–77 s. Installing mini-bar failed, sync optimization disabled still allowed installation |
+| FAILED | Generic QEMU 8.2 vmware-svga | Stalled at START SERVICE: screen |
+| FAILED | CPU | -cpu max halted at Runlevel 2 (bbio). -smp 2 crashed early |
+| FAILED | VMDK savevm | Live migration unsupported |
+| FAILED | Safe Mode | Live frames after snapshot boot but TCG boot ~20 times slower |
+| FAILED | x86 release make | cascades10.prf supplied -mthumb, rejected by x86 GCC 4.6.3 |
+| FAILED | Modern curl/openssl | TLS 1.0 guest handshake failed |
+| FAILED | Guest devuser | Missing printf, head and id broke the early telnet delimiter |
+
+These results establish startup and initial UI across four x86 templates. The detailed interaction and debugger checks were on SimCheck. They establish no Q20 hardware, jailbreak, ARMv7, security or performance claims.
+
+## 简体中文
+
+[复现指南](../docs/simulator.md#简体中文) · 本记录仅包含 x86 模拟器与主机观测结果，**不是真机证据**，不能替代 `DEVICE-VERIFIED`。已去除本机路径、内网地址、设备标识/PIN、进程号与临时探针密钥。
+
+### 环境与组件
 
 - 日期：2026-12-20
 - 工具包版本：1.2.0 + 未发布 `simulator-integration` 改动
@@ -13,7 +88,7 @@
 - 运行镜像：`q20sim-runtime:vmvga-1.03`（Debian 13 基础镜像、`libvirglrenderer1` 1.3.0-1、Mesa llvmpipe）
 - 下载与修补校验：`qemu-vmvga` v1.03（QEMU 11.1.1，`ce36d097fd0954ba64462decd0b6ffc2d5448dcb843b76f3c535bfa790c21599`），PCnet 1 字节修补后 `a3000be09118c82075ecd381d9547a80065481d080a7f67803ba9560b70425dd`，DXVK native 2.7.1（`bf0ebbc4bcdee52811b084abbedba51ccaaa304810ec633b76554e91957d2e20`）
 
-## 本轮 `simulator/q20sim.py` 实测结果
+### 本轮 `simulator/q20sim.py` 实测结果
 
 | 等级 | 项目 | 观测结果 |
 |---|---|---|
@@ -57,7 +132,7 @@ Info: File size: 403843
 Info: Processing 403843 bytes
 ```
 
-## 同日早期手工流程（对照记录）
+### 同日早期手工流程（对照记录）
 
 以下数字来自同日较早的手工启动脚本测试，与本轮 `q20sim.py` 结果分开记录：
 
@@ -74,6 +149,6 @@ Info: Processing 403843 bytes
 | FAILED | 现代 `curl`/`openssl` 连部署端口 | 客体仅支持 TLS 1.0，握手失败 |
 | FAILED | 客体 `devuser` 使用 `printf`/`head`/`id` | 工具不存在，导致早期 telnet 结束标记卡住 |
 
-## 适用边界
+### 适用边界
 
-本记录仅证明 Q20.DevKit 四种模板生成的 x86 调试版可在上述 Linux 主机的 QEMU 模拟器内完成编译、部署、基础交互、探针查询、`slog2` 与 `gdb` 采集。它不构成对 BlackBerry Classic Q20 真机、越狱 v4 环境、ARMv7 包行为、性能或安全性的任何验证。
+本记录仅证明 Q20.DevKit 四种模板生成的 x86 调试版可在上述 Linux 主机的 QEMU 模拟器内完成编译、部署、启动和初始界面树查询。基础交互、`slog2` 与 `gdb` 采集详测针对 SimCheck。它不构成对 BlackBerry Classic Q20 真机、越狱 v4 环境、ARMv7 包行为、性能或安全性的任何验证。

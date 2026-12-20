@@ -1,17 +1,39 @@
-# 按任务查阅
+# Guide to the kit · 按任务查阅
+
+[English](#english) · [简体中文](#简体中文)
+
+## English
+
+| Task | Read | Reuse |
+|---|---|---|
+| SDK, scaffolding, packaging and entry point | [Build](build.md#english) | q20, templates/common |
+| First app | [Quick start](../QUICKSTART.md) | templates/standard |
+| Build passes but behavior is wrong | [Troubleshooting](../knowledge/symptoms.md#english) | tests/check_scene.py |
+| Chinese text, keyboard, trackpad, scrolling and performance | [UI](ui.md#english) | libraries/probe |
+| HTTPS, connections, storage, background and media | [Runtime](runtime.md#english) | templates/network |
+| Hub, notifications and cards | [Integration](hub.md#english) | templates/hub |
+| Network and Hub checks on hardware | [Acceptance](acceptance.md#english) | tests/accept_demo.py |
+| Installation, diagnostics and handoff | [Device](device.md#english) | q20 |
+| Check logic and UI without hardware | [Simulator](simulator.md#english) | simulator/q20sim.py |
+| Evidence and limits | [Source map](../evidence/source-map.md#english) | [Validation](../evidence/validation-report.md#english) |
+| New project and handoff | [Checklist](../checklists/workflow.md#english) | tests/build.sh |
+
+D, P, B, T, A and C refer to the historical records in the source map. No access to those projects is needed. Unless marked v4, the observations cover only the tested Classic. S1 records simulator results separately. The simulator requires `main`, outside the v1.2.0 downloads.
+
+## 简体中文
 
 | 现在要解决的问题 | 读这里 | 复用位置 |
 |---|---|---|
-| 环境、脚手架、打包和入口 | [构建](build.md) | q20、templates/common |
+| 环境、脚手架、打包和入口 | [构建](build.md#简体中文) | q20、templates/common |
 | 第一个应用 | [快速开始](../QUICKSTART.md) | templates/standard |
-| 编译能过，运行不对 | [排错表](../knowledge/symptoms.md) | tests/check_scene.py |
-| 中文、键盘、触控板、滚动、性能 | [界面](ui.md) | libraries/probe |
-| HTTPS、长连接、存储、后台、音视频 | [数据与媒体](runtime.md) | templates/network |
-| Hub、通知与卡片 | [系统集成](hub.md) | templates/hub |
-| 网络及 Hub 真机复验 | [模板验收](acceptance.md) | tests/accept_demo.py |
-| 安装、诊断与交付 | [真机](device.md) | q20 |
-| 没有真机时先排查逻辑与界面树 | [模拟器预检](simulator.md) | simulator/q20sim.py |
-| 事实来源、可信度与适用边界 | [证据地图](../evidence/source-map.md) | [验证记录](../evidence/validation-report.md) |
-| 新项目和交付验收 | [清单](../checklists/workflow.md) | tests/build.sh |
+| 编译能过，运行不对 | [排错表](../knowledge/symptoms.md#简体中文) | tests/check_scene.py |
+| 中文、键盘、触控板、滚动、性能 | [界面](ui.md#简体中文) | libraries/probe |
+| HTTPS、长连接、存储、后台、音视频 | [数据与媒体](runtime.md#简体中文) | templates/network |
+| Hub、通知与卡片 | [系统集成](hub.md#简体中文) | templates/hub |
+| 网络及 Hub 真机复验 | [模板验收](acceptance.md#简体中文) | tests/accept_demo.py |
+| 安装、诊断与交付 | [真机](device.md#简体中文) | q20 |
+| 没有真机时先排查逻辑与界面树 | [模拟器预检](simulator.md#简体中文) | simulator/q20sim.py |
+| 事实来源、可信度与适用边界 | [证据地图](../evidence/source-map.md#简体中文) | [验证记录](../evidence/validation-report.md#简体中文) |
+| 新项目和交付验收 | [清单](../checklists/workflow.md#简体中文) | tests/build.sh |
 
-文中 D、P、B、T、A、C 加数字引用证据地图。未标明 v4 的历史实测只证明当时那台 Classic 的表现。新工程不需要访问这些历史仓库。 S1 指模拟器观测，不是设备证据。
+文中 D、P、B、T、A、C 加数字引用证据地图。未标明 v4 的历史实测只证明当时那台 Classic 的表现。新工程不需要访问这些历史仓库。 S1 指模拟器观测，不是设备证据。 模拟器需使用 `main`，v1.2.0 发布包未包含此工具。

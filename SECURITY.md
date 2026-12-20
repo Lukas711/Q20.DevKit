@@ -1,4 +1,8 @@
-# Q20.DevKit · Security and privacy
+# Q20.DevKit · Security and privacy · 安全与隐私
+
+[English](#english) · [简体中文](#简体中文)
+
+## English
 
 Use synthetic data for testing. Keep the SDK, private keys, device addresses, local environment files and build folders out of Git. The legacy deployment tool receives the password in process arguments. Use a trusted host, disable shell tracing and unset the variables after use.
 
@@ -8,8 +12,16 @@ Probe builds listen on all interfaces over plaintext HTTP. The temporary key is 
 
 For a sensitive report, use a private maintainer channel if available. If none is available, request a private contact without describing the issue publicly. Send a minimal sanitized reproduction with the kit version and affected template. Do not send credentials.
 
-The optional simulator workflow binds every forwarded service to `127.0.0.1` only. The simulator image's telnet uses a fixed developer account, its qconn debug agent and deploy endpoint are unauthenticated, and the QMP socket and VNC endpoint grant full control of the VM. Keep them on loopback, avoid shared multi-user hosts and stop the VM when finished. `setup` verifies downloaded runtime archives by SHA-256 and applies a one-byte compatibility patch to the downloaded QEMU binary. Simulator runs use synthetic data like device tests.
+The optional simulator workflow binds every forwarded service to `127.0.0.1` only. The simulator image's telnet uses a fixed developer account, its qconn debug agent and deploy endpoint are unauthenticated, and the QMP socket and VNC endpoint grant full control of the VM. Keep them on loopback, avoid shared multi-user hosts and stop the VM when finished. `setup` verifies downloaded runtime archives by SHA-256 and applies a one-byte compatibility patch to the downloaded QEMU binary. Simulator runs use synthetic data like device tests. Keep `build/sim/`, `Q20_SIM_HOME`, VMDKs and snapshots private. Docker uses host networking. The guest has restricted outbound traffic, while initial setup can download runtime dependencies. Review [setup](docs/simulator.md#english).
 
-## 中文摘要
+## 简体中文
 
-真机操作前先获授权。同 ID 更新可能停止应用。旧部署器通过进程参数接收密码，限可信主机使用。探针通过明文 HTTP 监听所有接口，只使用隔离网络和合成数据。禁止公开探针包、凭据、真实消息和原始日志。安全问题请私下联系维护者，未有私密渠道时只公开请求联系方式。可选模拟器将所有转发端口限制在 `127.0.0.1`，但客体 telnet、qconn、部署端口与 QMP/VNC 缺乏强认证，勿在共享主机长期暴露并及时停止容器；模拟器下载均做 SHA-256 校验，测试同样只使用合成数据。
+只用合成数据测试。SDK、私钥、设备地址、本地环境文件和构建目录不得进入 Git。旧部署器通过进程参数接收密码。仅在可信主机运行，关闭 shell 跟踪并在用后清除变量。
+
+连接、状态查询、传输、安装或操作 Hub 均须获得设备所有者本次授权。同 ID 安装可能停止正在运行的应用。更新时不要默认卸载。
+
+探针通过明文 HTTP 监听所有网卡，临时密钥内嵌于诊断程序。场景树可能包含输入和消息。仅在隔离网络上使用。禁止公开探针包、密钥、原始日志或含个人信息的截图。交付前重新构建并检查普通 BAR。
+
+敏感问题请通过私密渠道联系维护者。没有渠道时只公开询问联系方法。提供最短脱敏复现、工具包版本及受影响模板，不附凭据。
+
+[模拟器](docs/simulator.md#简体中文)使用 Docker 主机网络，转发服务仅绑定 `127.0.0.1`。客体 telnet 使用固定开发账户，qconn 和部署端点缺少认证，QMP 套接字与 VNC 能完全控制虚拟机。保持回环绑定，避免多人共享主机，用完及时 stop。客体限制外网，首次 setup 可能联网下载运行依赖，对 QEMU 和 DXVK 校验 SHA-256 并为 QEMU 应用单字节兼容修补。使用合成数据。`build/sim/`、`Q20_SIM_HOME`、VMDK 和快照均须保密。

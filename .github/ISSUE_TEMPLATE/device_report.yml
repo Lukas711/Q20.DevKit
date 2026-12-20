@@ -1,23 +1,23 @@
-name: Device compatibility report
-description: Report a specific test without exposing device identifiers
+name: Device compatibility report · 真机兼容性报告
+description: Report a specific test without exposing device identifiers · 无需设备标识，报告具体测试
 body:
   - type: input
     id: device
     attributes:
-      label: Model, OS version and jailbreak version
-      description: Omit serial numbers, PINs and IP addresses. Mark unknown versions explicitly.
+      label: Model, OS version and jailbreak version · 机型、系统及越狱版本
+      description: Omit serial numbers, PINs and IP addresses. Mark unknown versions explicitly. · 去除序列号、PIN、IP，并标明未知版本
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Kit version, template, build version and mode
+      label: Kit version, template, build version and mode · 工具包版本、模板、构建版本与模式
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: Steps, expected behavior, observations and limitations
-      description: Distinguish on-device observations from host results. Use only redacted evidence.
+      label: Steps, expected behavior, observations and limitations · 步骤、预期、观测及限制
+      description: Distinguish on-device observations from host and simulator results. Use only redacted evidence. · 真机、主机及模拟器结果分开，仅提交脱敏证据
     validations:
       required: true

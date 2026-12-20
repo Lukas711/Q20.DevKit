@@ -1,9 +1,51 @@
-# 未发布
+# Changelog · 变更记录
+
+[English](#english) · [简体中文](#简体中文)
+
+## English
+
+### Unreleased
+
+- Added the optional simulator/q20sim.py pre-check. QEMU in Docker boots BB10 10.3.1 Classic 720 × 720, selects the profile, waits for readiness and manages snapshots. Build generated apps for x86 debug and use loopback probes, input injection, slog2 and gdb.
+- Added [setup](docs/simulator.md#english), troubleshooting, [S1](evidence/simulator.md#english) and 12 offline cases. Keep x86 packages private. The device evidence remains unchanged.
+- Updated both READMEs, guides, evidence, agent instructions, templates and contribution forms in English and Chinese. Clarified first boot, snapshot restore and delivery.
+
+### 1.2.0 · 2026-12-20
+
+- Updated the icon across both READMEs, GitHub preview, Skill and four templates. Checked the 90 × 90 launch and public Hub assets in ordinary and probe builds.
+- Standardized Q20.DevKit naming and Skill archive prefix while preserving q20-development. Added independence notices to home pages, distributions and generated projects.
+- Adopted MIT and documented external references. Included the notice in generated projects and unsigned BARs.
+- Created a standalone repository, bilingual entry points, agent and portable Skill paths. Classified public evidence by version, removing private paths, commit references and process IDs.
+- Added contribution forms, offline CI, archive checks and SHA256SUMS. Host checks only. Earlier device records follow.
+
+### 1.1.1 · 2026-12-20
+
+- Recorded real Local demo open and return, counts and card events. Corrected caller classification for exact names and dotted install suffixes. Kept near-match and self-call negative cases.
+- Added C++98 caller regression. The label grants no authorization and does not establish message identity.
+
+### 1.1 · 2026-12-20
+
+- Added network and Hub device cases, card event records and identity checks. Restricted diagnostic commands to probes.
+- Covered HTTPS HEAD, repeated UDS publication, system routing, conflicting payload rejection and card return. Distinguished system Hub calls from self-tests.
+- Added four offline cases and ordinary-build diagnostic isolation checks.
+
+### 1.0 · 2026-12-20
+
+- Consolidated six local projects into Q20 jailbreak v4 scaffolding, ARM packaging and diagnostics.
+- Fixed QML assets/ mapping on hardware and checked exports, resources, artifacts and scene readiness.
+- Preserved data on updates and separated ordinary packages from probes with temporary keys.
+- Added minimal, standard, network and hub, PocketTally, a standalone Skill, evidence index and regressions.
+
+## 简体中文
+
+### 未发布
+
+- 同步中英文首页、指南、证据、Agent、模板和贡献表单，补充首次启动、快照恢复和交付边界。
 
 - 新增可选的模拟器预检流程 simulator/q20sim.py：在 Docker 内的 QEMU 启动 BB10 10.3.1 Classic 720 × 720 模拟器，自动选机型、等待就绪、保存和恢复快照，构建模板工程的 x86 调试版并经回环端口使用探针、输入注入、slog2 与 gdb。
 - 补充模拟器文档、症状表、S1 观测记录和 12 项离线回归。模拟器结果不是设备证据，x86 包不交付。真机证据范围不变。
 
-# 1.2.0 · 2026-12-20
+### 1.2.0 · 2026-12-20
 
 - 使用新项目图标，更新双语首页、GitHub 分享预览、Skill 与四种模板。检查普通版和探针版的 90 × 90 应用图标，以及 Hub 的公开图标资源。
 
@@ -15,19 +57,19 @@
 - 增加贡献表单、离线 CI、分发包检查与 SHA-256 清单。
 - 本轮仅在主机验证。真机证据仍对应下列历史版本。
 
-# 1.1.1 · 2026-12-20
+### 1.1.1 · 2026-12-20
 
 - 补充用户从系统 Hub 打开 Local demo 并返回的真机记录，核对账户、消息数量和卡片事件。
 - 修正探针误判来源的问题。识别完整包名和带点分隔安装后缀的形式，保留相近名称和程序内调用的反例。
 - 新增 C++98 来源判定回归。诊断标签不参与业务授权或消息身份校验。
 
-# 1.1 · 2026-12-20
+### 1.1 · 2026-12-20
 
 - 增加 network 和 hub 的真机用例、卡片事件记录与身份校验。诊断命令仅编入探针包。
 - 覆盖真实 HTTPS HEAD、UDS 重复发布、系统路由、冲突载荷拒绝和卡片返回。将真实 Hub 调用来源与程序自测分开记录。
 - 增补 4 项离线回归和普通包诊断代码隔离检查。
 
-# 1.0 · 2026-12-20
+### 1.0 · 2026-12-20
 
 - 以六个本地仓库为来源，确立 Q20 越狱 v4 专用范围。统一脚手架、ARM 打包与真机诊断。
 - 实机纠正 QML 的 assets/ 映射，补入口符号、资源、产物和页面就绪检查。

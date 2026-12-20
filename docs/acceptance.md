@@ -1,4 +1,57 @@
-# network 与 hub 的 Q20 v4 真机复验
+# Q20 v4 hardware acceptance · network 与 hub 真机复验
+
+[English](#english) · [简体中文](#简体中文)
+
+## English
+
+[S1](../evidence/simulator.md#english) covers initial UI only for these two templates. The VM has no external network. Run the following on hardware only with current consent for two HEAD requests to example.org and a persistent local Hub account and message. No existing mail or chat data is needed. Start from the unmodified templates in the kit root. Reuse generated projects and counters on repeat runs. Copying build/ or rebuilding before reading an older instance breaks identity checks.
+
+```bash
+export Q20_DEVKIT="$PWD"
+export Q20_DEMOS="$Q20_DEVKIT/../Q20Demos"
+./q20 new Q20NetCheck --id org.q20devkit.netcheck --template network --port 9177 --target "$Q20_DEMOS/Q20NetCheck"
+./q20 new Q20HubCheck --id org.q20devkit.hubcheck --template hub --port 9178 --target "$Q20_DEMOS/Q20HubCheck"
+```
+
+Follow [device setup](device.md#english) to set BB10_DEVICE and BB10_PASSWORD in this shell. Keep the app in front. Tests require `--device-ok` and a matching `--probe` build. For existing installs continue the project sequence or raise the descriptor buildId. Preserve app data.
+
+### Network
+
+```bash
+cd "$Q20_DEMOS/Q20NetCheck"
+./q20 run --probe --device-ok
+python3 "$Q20_DEVKIT/tests/accept_demo.py" network --device-ok
+```
+
+The script emits clicked, exercising QML onClicked and the real QNetworkAccessManager. It matches each finished sequence, system root count, HTTP 2xx, Qt 0 and visible label. prepareMs measures time before request assembly and totalMs runs from click to completion. Later requests reuse roots. The 15 s deadline starts when HEAD is issued. Physical taps, other hosts, response bodies and offline timeouts remain untested. Inspect `./q20 logs --device-ok` and `./q20 state --device-ok` on failure.
+
+### Hub
+
+```bash
+cd "$Q20_DEMOS/Q20HubCheck"
+./q20 run --probe --device-ok
+python3 "$Q20_DEVKIT/tests/accept_demo.py" hub --device-ok
+```
+
+Two publications must reuse one ID. The broker chooses a card by MIME and pim URI without an explicit target. Expect valid, conflicting userData, valid. Verify the card state, UI and return each time. The main port is 9178 and card port 9179. If necessary inspect `./q20 state --card --device-ok` while open or tap “返回 Hub” to return. Self-tests should report `caller=other`.
+
+From the system Hub sidebar verify exactly one Q20HubCheck account and one Local demo. Tap it normally, check “已打开本地测试条目” and tap “返回 Hub” to restore the list. Return to the main app **without rebuilding or rerunning hub**.
+
+```bash
+python3 "$Q20_DEVKIT/tests/accept_demo.py" review --device-ok
+```
+
+Probe builds retain stamp, action, caller category, match, completion and pooling. Review requires the system Hub, VIEW, pim, matching item and successful sendCardDone. Record OS-dependent pooling separately. Count accounts and items and check the page and return location manually. Before a repeat run, use the full hub case to reset the previous caller to other. Keep raw invocation payloads out of logs.
+
+Version 1.1 compared installId directly to sys.pim.messages. A dotted installation suffix could misclassify a real tap. Check that last.received advanced, last.action was VIEW and last.pim, matched and done were 1. The 1.1.1 diagnostic accepts the package alone or a dot and nonempty suffix. The old probe lacked the full ID, so a new host script cannot recompute it. To retest, regenerate from the current template with the same ID and higher buildId, redeploy and open from the actual Hub.
+
+### Finish
+
+With approval run `./q20 run --device-ok` in each project, then `./q20 test`. Check probe=false, process status and closed diagnostic ports. Ordinary versionVerified=false means no probe readback. Run `unset BB10_PASSWORD BB10_DEVICE`. The scripts leave apps and the account installed.
+
+## 简体中文
+
+[S1](../evidence/simulator.md#简体中文) 对这两个模板只验证启动和初始界面树，客体无外网。下面是真机流程。
 
 这两个案例需要本次用户许可。网络测试向 example.org 发送两次 HTTPS HEAD。Hub 测试写入独立账户和一条固定本地消息，测试数据会保留。只在允许该影响时执行。不需要已有邮件或聊天数据。以下命令使用本仓库的原始模板。首次在工具包目录开始，复测时沿用生成的工程和版本计数。复制其他工程的 build/ 或重建探针后直接读取旧实例都会导致身份不符。
 
@@ -9,9 +62,9 @@ export Q20_DEMOS="$Q20_DEVKIT/../Q20Demos"
 ./q20 new Q20HubCheck --id org.q20devkit.hubcheck --template hub --port 9178 --target "$Q20_DEMOS/Q20HubCheck"
 ```
 
-按[设备流程](device.md)在当前终端设置 BB10_DEVICE 和 BB10_PASSWORD。主应用保持在前台。所有测试入口需要 --device-ok 和对应的 --probe 构建。若设备已安装这两个演示包，使用原工程递增版本或先提高源清单 buildId。不要卸载来规避版本问题。
+按[设备流程](device.md#简体中文)在当前终端设置 BB10_DEVICE 和 BB10_PASSWORD。主应用保持在前台。所有测试入口需要 --device-ok 和对应的 --probe 构建。若设备已安装这两个演示包，使用原工程递增版本或先提高源清单 buildId。不要卸载来规避版本问题。
 
-## 网络
+### 网络
 
 ```bash
 cd "$Q20_DEMOS/Q20NetCheck"
@@ -21,7 +74,7 @@ python3 "$Q20_DEVKIT/tests/accept_demo.py" network --device-ok
 
 脚本发出按钮的 clicked 信号，走 QML 的 onClicked 和实际 QNetworkAccessManager 路径。按请求编号等待本次 finished，核对系统根数量、HTTP 2xx、Qt 0 和页面 Label。网络探针记录 prepareMs（点击至开始组装请求）及 totalMs（点击至完成）。重复执行时根存储已在进程内准备好。测试没有模拟屏幕触摸，也不验证其他服务器、响应体或断网超时。失败先看 `./q20 logs --device-ok` 与 `./q20 state --device-ok`。默认的 15 秒超时从发出 HEAD 开始，不包含读取根证书的时间。
 
-## Hub
+### Hub
 
 ```bash
 cd "$Q20_DEMOS/Q20HubCheck"
@@ -41,6 +94,6 @@ python3 "$Q20_DEVKIT/tests/accept_demo.py" review --device-ok
 
 **旧版探针的误判**。1.1 直接把 installId 与 sys.pim.messages 比较。设备可能在后面追加点和安装标识，导致真实点击也显示 other。先看 last.received 是否增长、last.action 是否为 VIEW、last.pim / matched / done 是否为 1。1.1.1 仅在诊断时接受完整包名或包名后跟点及非空后缀。旧探针未保存完整标识，换主机脚本无法重算旧结果。需要复验时，用本版模板生成新工程，沿用相同包 ID 和递增的 buildId，重新部署并从系统 Hub 打开。
 
-## 收尾
+### 收尾
 
 每个工程在本次授权范围内分别执行 `./q20 run --device-ok` 更新为普通版，再 `./q20 test` 检查 probe=false。确认进程状态、原诊断端口关闭。普通包的 versionVerified=false 表示未通过探针读回版本。结束后 `unset BB10_PASSWORD BB10_DEVICE`。测试脚本不会卸载应用或删除账户。

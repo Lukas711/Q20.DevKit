@@ -1,15 +1,15 @@
-name: Feature request
-description: Suggest a change to a template, tool or guide
+name: Feature request · 功能建议
+description: Suggest a change to a template, tool or guide · 建议修改模板、工具或指南
 body:
   - type: textarea
     id: usecase
     attributes:
-      label: What are you building and where do you get stuck?
+      label: What are you building and where do you get stuck? · 你在开发什么，遇到什么困难？
     validations:
       required: true
   - type: textarea
     id: outcome
     attributes:
-      label: Proposed behavior and a way to test it
+      label: Proposed behavior and a way to test it · 建议的行为和验证方法
     validations:
       required: true

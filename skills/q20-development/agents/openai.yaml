@@ -3,5 +3,5 @@ interface:
   icon_small: "./assets/icon-small.png"
   icon_large: "./assets/icon-large.png"
   brand_color: "#34DBAD"
-  short_description: "面向黑莓 Classic 越狱 v4 的 Cascades 开发、构建与排错"
-  default_prompt: "使用 $q20-development 和 Q20.DevKit 在本地创建并构建一个 Q20 原生应用。"
+  short_description: "Q20 v4 Cascades apps and VM checks · 原生开发与模拟器预检"
+  default_prompt: "Use $q20-development to create and build a native Q20 app locally. 使用此 Skill 在本地创建并构建 Q20 原生应用。"
