@@ -84,6 +84,13 @@ class SimulatorTests(unittest.TestCase):
         self.assertIn("/dev/kvm", kvm)
         with self.assertRaises(ValueError):
             sim["qemu_command"](accel="hvf")
+        open_cmd = sim["qemu_command"](net="open")
+        open_netdev = open_cmd[open_cmd.index("-netdev") + 1]
+        self.assertIn("restrict=off", open_netdev)
+        for fwd in re.findall(r"hostfwd=([^,]+)", open_netdev):
+            self.assertTrue(fwd.startswith("tcp:127.0.0.1:"))
+        with self.assertRaises(ValueError):
+            sim["qemu_command"](net="bridge")
 
     def test_podman_command(self):
         with mock.patch.dict(os.environ, {"Q20_SIM_HOME": str(Path.cwd()), "Q20_SIM_ENGINE": "podman"}):
@@ -185,6 +192,11 @@ class SimulatorTests(unittest.TestCase):
         for bad in ("a b", "../x", ""):
             with self.assertRaises(ValueError):
                 sim["check_tag"](bad)
+        self.assertEqual(sim["check_command"]("demo.click"), "demo.click")
+        self.assertEqual(sim["check_command"]("hub.open"), "hub.open")
+        for bad in ("", "click", "a/b", "../x", "Demo.Click"):
+            with self.assertRaises(ValueError):
+                sim["check_command"](bad)
         hmp = "ID      TAG               VM_SIZE\n--      classic_ready     680 MiB 2026-12-20 10:45:43  0000:37:36.917  --\n"
         qimg = "ID        TAG               VM SIZE\n1         classic_ready     682 MiB 2026-12-20 08:42:48 00:25:34.116\n"
         self.assertEqual(sim["parse_snapshot_tags"](hmp), ["classic_ready"])

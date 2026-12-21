@@ -136,6 +136,11 @@ def check_tag(tag):
     return tag
 
 
+def check_command(name):
+    require(bool(re.fullmatch(r"[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+", name or "")), "探针命令名应为 demo.click 这类小写点分名称")
+    return name
+
+
 def sim_descriptor(root, name, probe, number):
     root.find(NS + "platformArchitecture").text = "x86"
     root.find(NS + "entryPointType").text = "Qnx/Elf"
@@ -150,8 +155,10 @@ def sim_descriptor(root, name, probe, number):
     return root
 
 
-def qemu_command(snapshot=None, accel="tcg"):
+def qemu_command(snapshot=None, accel="tcg", net="restricted"):
     require(accel in ("tcg", "kvm"), "Q20_SIM_ACCEL 只能是 tcg 或 kvm")
+    require(net in ("restricted", "open"), "Q20_SIM_NET 只能是 restricted 或 open")
+    restrict = "on" if net == "restricted" else "off"
     fwd = ",".join(f"hostfwd=tcp:{HOST}:{h}-:{g}" for h, g in FORWARDS)
     require(ENGINE in ("docker", "podman"), "Q20_SIM_ENGINE 只能是 docker 或 podman")
     cmd = [
@@ -187,7 +194,7 @@ def qemu_command(snapshot=None, accel="tcg"):
         "-machine", "pc,vmport=on", "-accel", accel, "-cpu", "Nehalem", "-smp", "1", "-m", "2048",
         "-vga", "none", "-device", "vmvga,vgamem_mb=128,debug=off,3d=on,vgpu=9",
         "-drive", f"file={DISK}/classic.qcow2,if=ide,format=qcow2",
-        "-netdev", f"user,id=net0,restrict=on,{fwd}", "-device", "pcnet,netdev=net0",
+        "-netdev", f"user,id=net0,restrict={restrict},{fwd}", "-device", "pcnet,netdev=net0",
         "-usb", "-device", "usb-tablet", "-display", "none", "-vnc", f"{HOST}:12",
         "-qmp", f"unix:{RUN}/qmp.sock,server=on,wait=off", "-serial", f"file:{RUN}/serial.log",
         "-monitor", "none", "-D", f"{RUN}/qemu.log",
@@ -549,7 +556,8 @@ def cmd_start(args):
     if not tag:
         (RUN / "serial.log").write_text("", encoding="utf-8")
     accel = os.getenv("Q20_SIM_ACCEL", "tcg")
-    cmd = qemu_command(tag, accel)
+    net = os.getenv("Q20_SIM_NET", "restricted")
+    cmd = qemu_command(tag, accel, net)
     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     require(p.returncode == 0, f"启动容器失败:\n{p.stdout}")
     t0 = time.monotonic()
@@ -559,14 +567,17 @@ def cmd_start(args):
                                   stderr=subprocess.STDOUT, text=True).stdout[-1200:]
             raise ValueError(f"等待 QMP 超时:\n{logs}")
         time.sleep(0.3)
-    state = {"mode": "snapshot" if tag else "cold", "snapshot": tag, "started": time.time()}
+    state = {"mode": "snapshot" if tag else "cold", "snapshot": tag, "net": net, "started": time.time()}
     (RUN / "state.json").write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     qmp = Qmp(timeout=30)
     try:
         if tag:
             st = qmp("query-status") or {}
             require(st.get("status") == "running", f"快照启动后状态异常: {st}")
-            return {"mode": "snapshot", "snapshot": tag, "next": "wait"}
+            res = {"mode": "snapshot", "snapshot": tag, "net": net, "next": "wait"}
+            if net == "open":
+                res["note"] = "外网仅在开放模式冷启动（及其后保存的快照）中可用；受限启动保存的快照没有网关与 DNS"
+            return res
         entered = chosen = False
         vga_path = RUN / "vga.bin"
         while time.monotonic() - t0 < 180:
@@ -582,7 +593,7 @@ def cmd_start(args):
                 send_qcode(qmp, "ret")
                 chosen = True
             elif act == "done":
-                return {"mode": "cold", "profile": PLATFORM, "seconds": round(time.monotonic() - t0, 1), "next": "wait"}
+                return {"mode": "cold", "profile": PLATFORM, "net": net, "seconds": round(time.monotonic() - t0, 1), "next": "wait"}
             elif act == "wrong":
                 raise ValueError("启动了非 Classic 配置，stop 后重新 start")
             elif act == "booting":
@@ -591,7 +602,7 @@ def cmd_start(args):
                         "note": "已发送 Classic 选型，客体启动中；wait 将核对实际机型"}
             time.sleep(0.4)
         require(chosen, "未捕获启动菜单，请 stop 后重试")
-        return {"mode": "cold", "profile": "unconfirmed", "seconds": round(time.monotonic() - t0, 1), "next": "wait"}
+        return {"mode": "cold", "profile": "unconfirmed", "net": net, "seconds": round(time.monotonic() - t0, 1), "next": "wait"}
     finally:
         qmp.close()
 
@@ -639,6 +650,7 @@ def cmd_status(_args):
         "vm": vm,
         "mode": st.get("mode"),
         "snapshot": st.get("snapshot"),
+        "net": st.get("net", "restricted"),
         "snapshots": list_snapshots(),
         "forwards": forwards,
         "startup": last_serial_line(("Startup Completed",)),
@@ -981,11 +993,15 @@ def cmd_launch(_args):
 
 
 def cmd_probe(args):
+    if args.cmd == "cmd":
+        check_command(args.name)
     kit = load_kit()
     cfg = load_project(kit)
     info = load_sim_build(kit, cfg)
     require(not args.card or cfg["template"] == "hub", "--card 只适用于 Hub 模板")
     port, key, ident = verify_probe(cfg, info, args.card)
+    if args.cmd == "cmd":
+        return json.loads(probe_get(port, key, "/cmd/" + args.name))
     if args.cmd == "env":
         return ident
     if args.cmd == "routes":
@@ -1107,6 +1123,10 @@ def build_parser():
         p = sub.add_parser(cname, help=chelp)
         p.add_argument("--card", action="store_true", help="查询 Hub Card 端口")
         p.set_defaults(func=cmd_probe)
+    p = sub.add_parser("cmd", help="执行探针白名单命令（如 demo.click、hub.open）")
+    p.add_argument("name")
+    p.add_argument("--card", action="store_true", help="发往 Hub Card 端口")
+    p.set_defaults(func=cmd_probe)
     sub.add_parser("applog", help="拉取应用沙盒 logs/log").set_defaults(func=cmd_applog)
     p = sub.add_parser("gdb", help="通过 qconn 附着 ntox86-gdb 获取线程与调用栈")
     p.add_argument("--pid", type=int)

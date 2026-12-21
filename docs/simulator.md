@@ -93,13 +93,25 @@ python3 "$Q20_DEVKIT/simulator/q20sim.py" stop
 
 ### Template acceptance
 
-After preparing a clean snapshot, generate the four projects with distinct probe ports. In each generated project, start with `q20sim.py run --probe` as above, then execute the matching test case. The script checks the Classic guest and the identity of the x86 probe. The standard case injects a counter tap. The network case expects blocked external HTTPS and a matching error label. The Hub case writes synthetic guest data and verifies repeated publication, valid and conflicting card invocations and returns. Restore a clean snapshot when finished.
+After preparing a clean snapshot, generate the four projects with distinct probe ports. In each generated project, start with `q20sim.py run --probe` as above, then execute the matching test case. The script checks the Classic guest and the identity of the x86 probe. The standard case injects a counter tap. The network case expects blocked external HTTPS and a matching error label by default, and two successful HTTPS HEAD requests when the VM was started with `Q20_SIM_NET=open`. The Hub case writes synthetic guest data and verifies repeated publication, valid and conflicting card invocations and returns. Restore a clean snapshot when finished.
 
 ```bash
 python3 "$Q20_DEVKIT/tests/accept_sim.py" standard
 ```
 
 Use `minimal`, `network` or `hub` for those templates. See [S2](../evidence/simulator-v1.3.0.md#english) for live KVM measurements and limits.
+
+### Open guest network (optional)
+
+Newer than v1.3.2. Guest outbound access is restricted by default (`Q20_SIM_NET=restricted`). Open mode needs `Q20_SIM_NET=open` on a **cold boot** in a dedicated `Q20_SIM_HOME`, then its own snapshot. A snapshot saved after a restricted boot has no gateway or DNS (`ip_ok::error_no_ip_gateway`); a link bounce does not renew DHCP and guest `devuser` cannot change routes. Keep `Q20_SIM_NET=open` set when restarting from that snapshot. See [S3](../evidence/simulator-v1.3.2.md#english) for TCG observations.
+
+```bash
+export Q20_SIM_HOME="$HOME/bb10-sim-net"
+export Q20_SIM_NET=open
+python3 simulator/q20sim.py setup --vmdk ~/bb10-sim-image/simulator_10_3_1_995/BlackBerry10Simulator.vmdk
+python3 simulator/q20sim.py start
+python3 simulator/q20sim.py wait --timeout 2400 && python3 simulator/q20sim.py save classic_net
+```
 
 ### Command reference
 
@@ -109,9 +121,9 @@ Invoke `python3 "$Q20_DEVKIT/simulator/q20sim.py"` with one of these commands.
 |---|---|---|
 | `doctor` | Any | Check Docker, qemu-img, KVM availability, SDK, x86 spec, gdb, runtime, image, disk and snapshots. Inspect `missing` and `engineAccess` |
 | `setup [--vmdk PATH]` | Any | Prepare runtime and convert the initial disk |
-| `start [--snapshot TAG] [--fresh]` | Any | Cold boot selects Classic via menu 5. **`--fresh` replaces the overlay and destroys all snapshots**. It cannot be combined with `--snapshot` |
+| `start [--snapshot TAG] [--fresh]` | Any | Cold boot selects Classic via menu 5 and reports `net`. **`--fresh` replaces the overlay and destroys all snapshots**. It cannot be combined with `--snapshot` |
 | `wait [--timeout 480]` | Any | Poll `blackberry-deploy -listDeviceInfo`. During the first 1500 s of cold boot defer polling until `Startup Completed` |
-| `status` | Any | Show container, QMP state, mode, snapshots, forwarded ports and last startup marker |
+| `status` | Any | Show container, QMP state, mode, `net`, snapshots, forwarded ports and last startup marker |
 | `save [TAG]` / `load [TAG]` | Any | Save or restore RAM and disk in place. Default tag is `classic_ready` |
 | `snapshots` / `stop` | Any | List snapshots or quit and remove the container |
 | `screenshot FILE.png` | Any | QMP PNG capture. Check `live` before relying on it |
@@ -120,6 +132,7 @@ Invoke `python3 "$Q20_DEVKIT/simulator/q20sim.py"` with one of these commands.
 | `build [--probe]` | Project | Use `blackberry-x86-qcc` and `make -j4 debug`. Produce `build/sim/<NAME>.x86.bar` and unstripped `<NAME>.sym` |
 | `deploy` / `run [--probe]` / `launch` | Project | Deploy the last build, build then deploy, or launch and check the process only. Probe deployments verify `appId`, `buildStamp` and `app.state`. Inspect `installResults` and `build/sim/deploy.log` |
 | `env` / `state` / `ui` / `logs` / `routes` | Project | Query the matching probe over loopback. `--card` selects the Hub template card port |
+| `cmd NAME [--card]` | Project | Run a whitelisted probe command such as `demo.click`, `hub.open`, `hub.reject`, `hub.close --card` or `hub.review` |
 | `applog` | Project | Pull sandbox `logs/log` via `blackberry-deploy -getFile` |
 | `gdb [--pid N]` | Project | Use loopback qconn and `ntox86-gdb` to list threads and run `bt 12` |
 
@@ -145,16 +158,16 @@ The busy run included concurrent builds and the old five-second JVM polling inte
 ### Limits and troubleshooting
 
 - Snapshot boot cannot restore host DXVK/SVGA3D surfaces. `screendump` and VNC can stay frozen while probes, input, logs and gdb work. For live frames cold boot and leave the container running. Safe Mode restored live frames but was about 20 times slower on TCG.
-- Guest networking uses `restrict=on`. External HTTPS is unavailable. S1 checked Hub startup and the initial UI tree. S2 also exercised synthetic guest publication and broker/card return; physical Hub opening remains a hardware check. `wait` rejects other device profiles.
-- Eight of eleven first installs took the ~16 KB mini-package path (9–31 s). Three retried a full BAR after `Failed to extract manifest from device`. One exited with `rc=0` but no `result::` and no installed app. Inspect `build/sim/deploy.log` before retrying `deploy` once. Require the final success token, running process and matching probe. The two earlier failures lacked raw logs.
-- Generic QEMU 8.2 `vmware-svga` stalled at `START SERVICE: screen`. Keep `vmvga,3d=on,vgpu=9`, DXVK and Mesa llvmpipe. The guest PCnet driver expects `BCR18.DWIO` to survive soft reset. Restricted Slirp avoids packet errors.
+- Guest networking uses `restrict=on` by default, so external HTTPS is unavailable unless you opt into `Q20_SIM_NET=open` on a cold boot (see [Open guest network](#open-guest-network-optional) and [S3](../evidence/simulator-v1.3.2.md#english)). S1 checked Hub startup and the initial UI tree; S2 exercised synthetic guest publication and broker/card return; S3 also observed a system-Hub tap inside the guest on a live TCG cold boot. Physical Hub opening remains a hardware check (V4). The first `state --card` after `hub.open` or a Hub tap may need several seconds of retries under TCG. `wait` rejects other device profiles.
+- Eight of eleven first installs took the ~16 KB mini-package path (9–31 s). Three retried a full BAR after `Failed to extract manifest from device`. Observed failures ended either with `rc=0`, no `result::` token and no installed app (S1), or with `rc=2` and `Error: unable to find result reply` where the immediate retry reported all files in sync (S3). Inspect `build/sim/deploy.log` before retrying `deploy` once. Require the final success token, running process and matching probe. The two earlier failures lacked raw logs.
+- Generic QEMU 8.2 `vmware-svga` stalled at `START SERVICE: screen`. Keep `vmvga,3d=on,vgpu=9`, DXVK and Mesa llvmpipe. The guest PCnet driver expects `BCR18.DWIO` to survive soft reset. `restrict=on` remains the default; the earlier Slirp packet errors were not reproduced in the S3 open boot and their cause is unconfirmed.
 - Keep `-accel tcg -cpu Nehalem -smp 1`. `-cpu max` halted at Runlevel 2 and two CPUs crashed early. The five-second menu near 33 s defaults to All-Touch 1280 × 768. `pmemsave` reads VGA text to select 5. Mount the VM home at the same absolute path inside Docker.
 - Use qcow2 for live snapshots. Wait for `listDeviceInfo` even after `Startup Completed` while `dtm-up.sh` starts. Ignore the unreliable IP banner. Use the SDK Java deployer for the TLS 1.0 guest. Guest `devuser` lacks `printf`, `head` and `id`, so use built-in `echo` for delimiters.
 - The SDK release branch hardcodes ARM `-mthumb` and `ntoarm-objcopy`. Use `make debug` for x86. If a first launch stops at a permission prompt, inspect and authorize it before tapping. Only use `tap 408 690 --frame` if the displayed control matches, then `launch`. The template runs did not trigger this prompt.
 
 ### Security
 
-Keep all forwarded ports on `127.0.0.1`. Telnet uses a fixed developer account. qconn (8000) and deployment (10443) lack strong authentication. QMP and VNC (`127.0.0.1:12`) give full VM control. Avoid shared hosts, use synthetic data and `stop` after testing. See [Security](../SECURITY.md#english).
+Keep all forwarded ports on `127.0.0.1`. Guest outbound access is off by default (`restrict=on`). `Q20_SIM_NET=open` gives the guest outbound access through the host network while forwards stay on loopback; enable it only for a network check. Telnet uses a fixed developer account. qconn (8000) and deployment (10443) lack strong authentication. QMP and VNC (`127.0.0.1:12`) give full VM control. Avoid shared hosts, use synthetic data and `stop` after testing. See [Security](../SECURITY.md#english).
 
 ## 简体中文
 
@@ -251,7 +264,7 @@ python3 "$Q20_DEVKIT/simulator/q20sim.py" stop
 
 ### 模板验收
 
-准备干净快照后，使用不同探针端口生成四种工程。在各工程根目录按上文执行 `q20sim.py run --probe`，再运行对应验收用例。脚本核对 Classic 客体和 x86 探针身份。standard 模拟点击计数按钮；network 检查受限外网条件下的预期错误和界面反馈；hub 写入合成客体数据，验证重复发布、合法及冲突卡片调用与返回。结束可恢复干净快照。
+准备干净快照后，使用不同探针端口生成四种工程。在各工程根目录按上文执行 `q20sim.py run --probe`，再运行对应验收用例。脚本核对 Classic 客体和 x86 探针身份。standard 模拟点击计数按钮；network 默认检查受限外网条件下的预期错误和界面反馈，若虚拟机以 `Q20_SIM_NET=open` 启动则执行两次成功的 HTTPS HEAD 请求；hub 写入合成客体数据，验证重复发布、合法及冲突卡片调用与返回。结束可恢复干净快照。
 
 ```bash
 python3 "$Q20_DEVKIT/tests/accept_sim.py" standard
@@ -259,15 +272,27 @@ python3 "$Q20_DEVKIT/tests/accept_sim.py" standard
 
 其余模板使用 `minimal`、`network` 或 `hub`。KVM 实测与边界见 [S2](../evidence/simulator-v1.3.0.md#简体中文)。
 
+### 开放客体外网（可选）
+
+v1.3.2 之后的新增功能。客体默认禁止出站（`Q20_SIM_NET=restricted`）。开放模式需要在独立的 `Q20_SIM_HOME` 用 `Q20_SIM_NET=open` 执行**冷启动**并单独保存快照；受限启动保存的快照没有网关与 DNS（`ip_ok::error_no_ip_gateway`），断开/重连网卡不会触发 DHCP 续租，客体 `devuser` 也无权修改路由。此后从该快照启动时仍须保持 `Q20_SIM_NET=open`。TCG 观测见 [S3](../evidence/simulator-v1.3.2.md#简体中文)。
+
+```bash
+export Q20_SIM_HOME="$HOME/bb10-sim-net"
+export Q20_SIM_NET=open
+python3 simulator/q20sim.py setup --vmdk ~/bb10-sim-image/simulator_10_3_1_995/BlackBerry10Simulator.vmdk
+python3 simulator/q20sim.py start
+python3 simulator/q20sim.py wait --timeout 2400 && python3 simulator/q20sim.py save classic_net
+```
+
 ### 命令表
 
 | 命令 | 作用域 | 行为 |
 |---|---|---|
 | `doctor` | 任意目录 | 检查 Docker、`qemu-img`、KVM、SDK、x86 mkspec、`ntox86-gdb`、运行库、镜像、磁盘与快照，查看 `missing` 和 `engineAccess` 字段 |
 | `setup [--vmdk PATH]` | 任意目录 | 下载校验 QEMU/DXVK、修补 PCnet、构建运行镜像、转换 VMDK 为 `qcow2` |
-| `start [--snapshot TAG] [--fresh]` | 任意目录 | 启动容器；冷启动读取 VGA 文本缓冲并自动选菜单 `5`（Classic 720×720）；`--fresh` 重建叠加盘并清空快照，不能与 `--snapshot` 同用 |
+| `start [--snapshot TAG] [--fresh]` | 任意目录 | 启动容器并报告 `net`；冷启动读取 VGA 文本缓冲并自动选菜单 `5`（Classic 720×720）；`--fresh` 重建叠加盘并清空快照，不能与 `--snapshot` 同用 |
 | `wait [--timeout 480]` | 任意目录 | 等待 `blackberry-deploy -listDeviceInfo` 返回 `Classic [720x720]`；冷启动未达 `Startup Completed` 前（1500 s 内）跳过高频轮询 |
-| `status` | 任意目录 | 查询容器状态、QMP 运行态、模式、快照列表、回环转发端口与最近 `Startup Completed` 行 |
+| `status` | 任意目录 | 查询容器状态、QMP 运行态、模式、`net`、快照列表、回环转发端口与最近 `Startup Completed` 行 |
 | `save [TAG]` / `load [TAG]` | 任意目录 | 保存内存与磁盘快照或原地恢复（默认 `classic_ready`） |
 | `snapshots` / `stop` | 任意目录 | 列出快照 / 干净退出并删除容器 |
 | `screenshot FILE.png` | 任意目录 | 通过 QMP `screendump` 输出 PNG；快照启动模式返回 `live: false` 提示 |
@@ -276,6 +301,7 @@ python3 "$Q20_DEVKIT/tests/accept_sim.py" standard
 | `build [--probe]` | 工程根目录 | 用 `blackberry-x86-qcc` + `make -j4 debug` 构建 `build/sim/<NAME>.x86.bar` 与未剥离符号 `<NAME>.sym` |
 | `deploy` / `run [--probe]` / `launch` | 工程根目录 | `launch` 仅启动并查询进程。`deploy` 安装并启动最近构建，`run` 先构建再部署。探针部署另核对 `appId`、`buildStamp`、`app.state`；`deploy` 将原始回执写入 `build/sim/deploy.log` 并返回 `installResults` |
 | `env` / `state` / `ui` / `logs` / `routes` | 工程根目录 | 经回环转发访问探针 HTTP 接口（支持 `--card` 查询 Hub Card 端口） |
+| `cmd NAME [--card]` | 工程根目录 | 执行探针白名单命令（如 `demo.click`、`hub.open`、`hub.reject`、`hub.close --card`、`hub.review`） |
 | `applog` | 工程根目录 | 通过 `blackberry-deploy -getFile` 拉取沙盒 `logs/log` |
 | `gdb [--pid N]` | 工程根目录 | 经回环 qconn 附着 `ntox86-gdb`，打印线程列表与 `bt 12` |
 
@@ -302,16 +328,16 @@ python3 "$Q20_DEVKIT/tests/accept_sim.py" standard
 ### 已知限制
 
 - **快照冷启动后截图冻结**：`qemu-vmvga` 的 `savevm`/`loadvm` 不会跨冷进程序列化宿主机 DXVK/SVGA3D 表面表。快照冷启动后，客体逻辑、探针、输入注入、日志与 `gdb` 均正常，但 `screendump`/VNC 停留在快照前画面。需要实时截屏时请冷启动并保持容器常驻。
-- **无外网访问**：`-netdev user` 启用了 `restrict=on`，客体无法访问外部网络，`network` 模板的 HTTPS 请求无法在模拟器中联调成功。
-- **外设与服务边界**：未模拟光学触控板与工具栏按键，客体 `slog2` 报告物理键盘不可用；`hub` 模板仅验证启动与 UI 树，S1 未验证发布及卡片调用；S2 已在虚拟机验证合成数据发布与卡片调用。
+- **默认禁止外网**：`-netdev user` 默认启用 `restrict=on`，除非按上文[开放客体外网](#开放客体外网可选)使用 `Q20_SIM_NET=open` 冷启动（见 [S3](../evidence/simulator-v1.3.2.md#简体中文)）。
+- **外设与服务边界**：未模拟光学触控板与工具栏按键，客体 `slog2` 报告物理键盘不可用；S1 未验证 Hub 发布及卡片调用；S2 已在虚拟机验证合成数据发布与卡片调用；S3 另在实时冷启动机观测到客体内真实系统 Hub 点击返回，真机 Hub 打开仍需真机验收（V4）。TCG 下 `hub.open` 或点击 Hub 后首次 `state --card` 需重试数秒。
 - **Safe Mode 备选已放弃**：Safe Mode 在快照冷启动后可保持画面更新，但纯 TCG 启动慢约 20 倍，不适合日常迭代。
-- **首次安装存在两条路径且偶发静默退出**：`blackberry-deploy` 安装新包时存在两条路径——快路径发送约 16 KB mini 包（9–31 s，`result::success`）；回退路径在 `Failed to extract manifest from device` 后重发完整 BAR。在 11 次复测首装中（快照机 7 次、洁净冷启动机 4 次），快路径 8 次全部成功，回退路径 3 次中有 1 次（`SimCheck`）在处理完整包后无任何 `result::` 行并以 `rc=0` 静默退出（`listInstalledApps` 确认未安装），重跑一次 `deploy` 后成功。早先 `SimCheck` 与 `NetCheck` 的两次 `installApp 未确认成功 (rc=0)` 当时未保留原始输出，现在工具已按最后一条 `result::` 判定并把原始回执写入 `build/sim/deploy.log`，同时通过启动与探针核对结果。
+- **首次安装存在两条路径且回退偶发缺少回执**：`blackberry-deploy` 安装新包时存在两条路径——快路径发送约 16 KB mini 包（9–31 s，`result::success`）；回退路径在 `Failed to extract manifest from device` 后重发完整 BAR。在 11 次复测首装中，快路径 8 次全部成功，回退路径 3 次中有 1 次（`SimCheck`，S1）在处理完整包后无任何 `result::` 行并以 `rc=0` 静默退出（`listInstalledApps` 确认未安装）；S3 另观测到两例以 `rc=2` 退出并报 `Error: unable to find result reply`，立即重跑均报告 `All files already in sync` 并成功。遇到上述异常先检查 `build/sim/deploy.log`，再重跑一次 `deploy`，并核对最终回执与运行探针。
 - **仅接受 Classic 720×720 配置**：`wait` 会拒绝其他机型配置。
 
 ### 参数为何如此（踩过的坑）
 
 - **`vmvga,3d=on,vgpu=9` + DXVK + Mesa llvmpipe**：通用 QEMU 8.2 的 `vmware-svga` 会卡死在 `START SERVICE: screen`。
-- **PCnet 1 字节修补 + `restrict=on`**：客体 `devn-pcnet.so` 期望软复位保留 `BCR18.DWIO`；`restrict=on` 可避免 Slirp 报 `Failed to send packet`。
+- **PCnet 1 字节修补与默认 `restrict=on`**：客体 `devn-pcnet.so` 期望软复位保留 `BCR18.DWIO`。`restrict=on` 仍为默认值；S3 开放外网冷启动全程未复现早期 Slirp `Failed to send packet` 报错（早期根因未确认）。
 - **`-accel tcg -cpu Nehalem -smp 1`**：`-cpu max` 会在 Runlevel 2（`bbio`）内核 Halt；`-smp 2` 会在启动早期崩溃。
 - **通过 `pmemsave` 读 VGA 文本缓冲选菜单**：启动约 33 s 处出现 5 s 窗口，默认启动 `All-Touch [1280x768]`，必须选择菜单 `5` 才是 Classic 720×720。QMP 写出文件位于容器内，因此 `Q20_SIM_HOME` 需按相同绝对路径挂载。
 - **以 `listDeviceInfo` 为就绪信号**：状态栏“Getting IP...”不可靠，`Startup Completed` 后仍需等待 `dtm-up.sh` 就绪。
@@ -323,4 +349,4 @@ python3 "$Q20_DEVKIT/tests/accept_sim.py" standard
 
 ### 安全
 
-所有转发端口仅绑定 `127.0.0.1`。模拟器镜像内的 telnet 使用固定开发账户，qconn（8000）与部署端口（10443）均无强认证，QMP 套接字与 VNC（`127.0.0.1:12`）可完全控制虚拟机。不要改绑到其他网卡；避免在多用户共享主机上运行；使用完毕及时 `stop`。`setup` 会对下载文件做 SHA-256 校验后再修补。详见[安全说明](../SECURITY.md#简体中文)。
+所有转发端口仅绑定 `127.0.0.1`。客体默认禁止外网（`restrict=on`）；开启 `Q20_SIM_NET=open` 后客体可通过宿主机网络出站，但转发端口仍仅限回环，仅在需要联网排查时开启。模拟器镜像内的 telnet 使用固定开发账户，qconn（8000）与部署端口（10443）均无强认证，QMP 套接字与 VNC（`127.0.0.1:12`）可完全控制虚拟机。不要改绑到其他网卡；避免在多用户共享主机上运行；使用完毕及时 `stop`。`setup` 会对下载文件做 SHA-256 校验后再修补。详见[安全说明](../SECURITY.md#简体中文)。
