@@ -8,9 +8,9 @@
 
 ### What the VM can test
 
-`simulator/q20sim.py` runs a BB10 10.3.1 Classic 720 × 720 guest in QEMU inside Docker. It packages your generated app as an x86 debug executable (`Qnx/Elf`) and forwards probe queries on loopback. Inspect state, UI nodes, logs and input events. Label results [SIMULATOR-OBSERVED · S1](../evidence/simulator.md#english).
+`simulator/q20sim.py` runs a BB10 10.3.1 Classic 720 × 720 guest in QEMU inside Docker or Podman. It packages your generated app as an x86 debug executable (`Qnx/Elf`) and forwards probe queries on loopback. Inspect state, UI nodes, logs and input events. Label results SIMULATOR-OBSERVED. See [S1](../evidence/simulator.md#english) and [S2](../evidence/simulator-v1.3.0.md#english).
 
-The phone uses an ARM release shared library (`Qnx/Cascades`). Verify its ABI, installation, jailbreak behavior, Adreno graphics, timing, keyboard, trackpad, toolbar keys, radio, audio and real Hub/PIM actions separately. The guest logged `physical keyboard is not available`. **Never distribute `build/sim/*.x86.bar` or install it on a Q20.** Use `./q20 build` and `./q20 test` in the generated project for an ordinary ARM package.
+The phone uses an ARM release shared library (`Qnx/Cascades`). [V4](../evidence/device-v1.3.1.md#english) covers physical startup of all four templates, a counter tap and process restart, successful HTTPS HEAD, actual Hub opening and ordinary in-place updates. For new applications verify hardware-specific ABI, installation, jailbreak behavior, Adreno graphics, timing, keyboard, trackpad, toolbar keys, radio, audio and real Hub/PIM actions as applicable. The guest logged `physical keyboard is not available`. **Never distribute `build/sim/*.x86.bar` or install it on a Q20.** Use `./q20 build` and `./q20 test` in the generated project for an ordinary ARM package.
 
 ### Host and files
 
@@ -158,7 +158,7 @@ The busy run included concurrent builds and the old five-second JVM polling inte
 ### Limits and troubleshooting
 
 - Snapshot boot cannot restore host DXVK/SVGA3D surfaces. `screendump` and VNC can stay frozen while probes, input, logs and gdb work. For live frames cold boot and leave the container running. Safe Mode restored live frames but was about 20 times slower on TCG.
-- Guest networking uses `restrict=on` by default, so external HTTPS is unavailable unless you opt into `Q20_SIM_NET=open` on a cold boot (see [Open guest network](#open-guest-network-optional) and [S3](../evidence/simulator-v1.3.2.md#english)). S1 checked Hub startup and the initial UI tree; S2 exercised synthetic guest publication and broker/card return; S3 also observed a system-Hub tap inside the guest on a live TCG cold boot. Physical Hub opening remains a hardware check (V4). The first `state --card` after `hub.open` or a Hub tap may need several seconds of retries under TCG. `wait` rejects other device profiles.
+- Guest networking uses `restrict=on` by default, so external HTTPS is unavailable unless you opt into `Q20_SIM_NET=open` on a cold boot (see [Open guest network](#open-guest-network-optional) and [S3](../evidence/simulator-v1.3.2.md#english)). S1 checked Hub startup and the initial UI tree. S2 also exercised repeated synthetic guest publication and broker/card return. S3 observed successful HTTPS HEAD in open mode and a system-Hub tap inside the guest on a live TCG cold boot. V4 separately verified successful HTTPS HEAD and actual system Hub opening on Q20 jailbreak v4. The first `state --card` after `hub.open` or a Hub tap may need several seconds of retries under TCG. `wait` rejects other device profiles.
 - Eight of eleven first installs took the ~16 KB mini-package path (9–31 s). Three retried a full BAR after `Failed to extract manifest from device`. Observed failures ended either with `rc=0`, no `result::` token and no installed app (S1), or with `rc=2` and `Error: unable to find result reply` where the immediate retry reported all files in sync (S3). Inspect `build/sim/deploy.log` before retrying `deploy` once. Require the final success token, running process and matching probe. The two earlier failures lacked raw logs.
 - Generic QEMU 8.2 `vmware-svga` stalled at `START SERVICE: screen`. Keep `vmvga,3d=on,vgpu=9`, DXVK and Mesa llvmpipe. The guest PCnet driver expects `BCR18.DWIO` to survive soft reset. `restrict=on` remains the default; the earlier Slirp packet errors were not reproduced in the S3 open boot and their cause is unconfirmed.
 - Keep `-accel tcg -cpu Nehalem -smp 1`. `-cpu max` halted at Runlevel 2 and two CPUs crashed early. The five-second menu near 33 s defaults to All-Touch 1280 × 768. `pmemsave` reads VGA text to select 5. Mount the VM home at the same absolute path inside Docker.
@@ -175,9 +175,9 @@ Keep all forwarded ports on `127.0.0.1`. Guest outbound access is off by default
 
 ### 定位与边界
 
-`simulator/q20sim.py` 提供可选的上机前预检流程：在没有真机或暂未申请设备授权时，于 Docker 内的 QEMU 启动 BB10 10.3.1 Classic 720×720 模拟器，构建生成工程的 x86 调试版并经回环端口复用探针查询。
+`simulator/q20sim.py` 提供可选的上机前预检流程：在没有真机或暂未申请设备授权时，于 Docker 或 Podman 内的 QEMU 启动 BB10 10.3.1 Classic 720×720 模拟器，构建生成工程的 x86 调试版并经回环端口复用探针查询。
 
-模拟器运行的是 **x86 调试版 ELF（`Qnx/Elf`）**，真机运行的是 **ARM 发布版共享库（`Qnx/Cascades` `.so`）**。两者在架构、入口类型与编译选项上均不同。模拟器结果等级为 `SIMULATOR-OBSERVED`（见[证据 S1](../evidence/simulator.md#简体中文)），**不是设备证据**，不能验证 ARM ABI、Adreno GPU、真实性能、物理键盘（客体 `slog2` 显示 `physical keyboard is not available`）、光学触控板、工具栏按键、音频、无线电、越狱环境或真机安装行为；S2 已在客体完成合成 Hub 发布和程序内卡片调用，真实手机 Hub 打开仍需单独验收。
+模拟器运行 **x86 调试版 ELF（`Qnx/Elf`）**，真机运行 **ARM 发布版共享库（`Qnx/Cascades` `.so`）**。模拟器结果等级为 `SIMULATOR-OBSERVED`，见 [S1](../evidence/simulator.md#简体中文) 和 [S2](../evidence/simulator-v1.3.0.md#简体中文)。[V4](../evidence/device-v1.3.1.md#简体中文) 已在真机覆盖四模板启动、计数按钮点击与进程重启、成功的 HTTPS HEAD、真实 Hub 打开及普通包覆盖更新。新应用按需复验 ARM ABI、安装、越狱环境、Adreno GPU、真实性能、物理键盘、光学触控板、工具栏按键、音频、无线电及实际 Hub/PIM 动作。客体 `slog2` 显示 `physical keyboard is not available`。
 
 `build/sim/*.x86.bar` 仅限模拟器使用，**禁止交付或安装到 Q20 真机**。正式交付路径始终是工程根目录的 `./q20 build` 与 `./q20 test`。
 
@@ -329,7 +329,7 @@ python3 simulator/q20sim.py wait --timeout 2400 && python3 simulator/q20sim.py s
 
 - **快照冷启动后截图冻结**：`qemu-vmvga` 的 `savevm`/`loadvm` 不会跨冷进程序列化宿主机 DXVK/SVGA3D 表面表。快照冷启动后，客体逻辑、探针、输入注入、日志与 `gdb` 均正常，但 `screendump`/VNC 停留在快照前画面。需要实时截屏时请冷启动并保持容器常驻。
 - **默认禁止外网**：`-netdev user` 默认启用 `restrict=on`，除非按上文[开放客体外网](#开放客体外网可选)使用 `Q20_SIM_NET=open` 冷启动（见 [S3](../evidence/simulator-v1.3.2.md#简体中文)）。
-- **外设与服务边界**：未模拟光学触控板与工具栏按键，客体 `slog2` 报告物理键盘不可用；S1 未验证 Hub 发布及卡片调用；S2 已在虚拟机验证合成数据发布与卡片调用；S3 另在实时冷启动机观测到客体内真实系统 Hub 点击返回，真机 Hub 打开仍需真机验收（V4）。TCG 下 `hub.open` 或点击 Hub 后首次 `state --card` 需重试数秒。
+- **外设与服务边界**：未模拟光学触控板与工具栏按键，客体 `slog2` 报告物理键盘不可用。S1 验证 Hub 模板启动与 UI 树，S2 进一步验证合成数据重复发布及 broker/卡片返回，S3 另在开放外网模式观测到 HTTPS HEAD 成功，并在实时冷启动机观测到客体内真实系统 Hub 点击返回，V4 独立验证 Q20 越狱 v4 真机 HTTPS HEAD 成功与真实系统 Hub 打开。TCG 下 `hub.open` 或点击 Hub 后首次 `state --card` 需重试数秒。
 - **Safe Mode 备选已放弃**：Safe Mode 在快照冷启动后可保持画面更新，但纯 TCG 启动慢约 20 倍，不适合日常迭代。
 - **首次安装存在两条路径且回退偶发缺少回执**：`blackberry-deploy` 安装新包时存在两条路径——快路径发送约 16 KB mini 包（9–31 s，`result::success`）；回退路径在 `Failed to extract manifest from device` 后重发完整 BAR。在 11 次复测首装中，快路径 8 次全部成功，回退路径 3 次中有 1 次（`SimCheck`，S1）在处理完整包后无任何 `result::` 行并以 `rc=0` 静默退出（`listInstalledApps` 确认未安装）；S3 另观测到两例以 `rc=2` 退出并报 `Error: unable to find result reply`，立即重跑均报告 `All files already in sync` 并成功。遇到上述异常先检查 `build/sim/deploy.log`，再重跑一次 `deploy`，并核对最终回执与运行探针。
 - **仅接受 Classic 720×720 配置**：`wait` 会拒绝其他机型配置。

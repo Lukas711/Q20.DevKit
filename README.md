@@ -61,11 +61,13 @@ python3 "$Q20_DEVKIT/tests/accept_sim.py" standard
 python3 "$Q20_DEVKIT/simulator/q20sim.py" stop
 ```
 
-[S2](evidence/simulator-v1.3.0.md#english) records follow-up Fedora KVM testing with Docker and Podman, including a cold boot, snapshots and all four template acceptance cases. KVM reached deployment readiness in about 2.5–3 minutes and snapshot wait took about 0.4 seconds. In [S1](evidence/simulator.md#english), all four templates launched on a 720 × 720 Classic guest. Software emulation took about 26–37 minutes to reach deployment readiness from cold and about 25 seconds from a snapshot. After a snapshot boot the display may freeze. Check `app.state=ready` and the UI tree. The guest has no external network. Verify HTTPS and Hub publishing and cards on a phone. Keep x86 BARs in `build/sim/` for the VM only. Run `./q20 build` and `./q20 test` again for delivery.
+[S2](evidence/simulator-v1.3.0.md#english) records Fedora KVM testing with Docker and Podman, including a cold boot, snapshots and all four template acceptance cases. KVM reached deployment readiness in about 2.5–3 minutes and snapshot wait took about 0.4 seconds. In [S1](evidence/simulator.md#english), software emulation took about 26–37 minutes to reach deployment readiness from cold and about 25 seconds from a snapshot. After a snapshot boot the display may freeze. Check `app.state=ready` and the UI tree. S2 verified the expected HTTPS error under restricted guest networking, repeated synthetic Hub publication and broker/card calls. [V4](evidence/device-v1.3.1.md#english) separately verified two successful HTTPS HEAD requests and an actual system Hub open and return with `caller=hub` on Q20 jailbreak v4. Retest the target service and Hub actions when developing a new app. Keep x86 BARs in `build/sim/` for the VM only. Run `./q20 build` and `./q20 test` again for delivery.
 
 ## Work with an agent
 
 Start with [AGENTS.md](AGENTS.md#english). Point `Q20_DEVKIT` to the kit root if working elsewhere. For a skill-enabled client, extract `Q20.DevKit-skill-v1.3.2.tar.gz` into a fresh directory and install its `q20-development` folder. The skill includes the kit in `assets/Q20.DevKit`. Either distribution requires a separate SDK.
+
+[The 1.0 independent-agent trial](evidence/validation-report.md#english) produced PocketTally using only the kit and Skill. Both v1.3.2 distribution archives passed scripted fresh-project build, edit and rebuild checks. A new independent-agent development trial with v1.3.2 and installation of the SDK on a clean host remain to be verified.
 
 ## Device access and maintenance
 

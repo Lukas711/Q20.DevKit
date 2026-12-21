@@ -6,6 +6,7 @@
 
 ### Unreleased
 
+- Clarify bilingual documentation on the completed V4 hardware and S2 simulator results, the independent-agent trial and remaining validation gaps.
 - Add opt-in `Q20_SIM_NET=open` (default `restricted`), the `cmd NAME [--card]` probe command passthrough and mode-aware `tests/accept_sim.py network`. Report `net` in `start` and `status`.
 - Record [S3](evidence/simulator-v1.3.2.md#english) TCG observations: open cold boot, two successful HTTPS HEAD requests (`HTTP 200 / Qt 0`), a system Hub tap inside the guest (`hub.caller: "hub"`), the `rc=2` install-fallback variant and v1.3.2 re-verification.
 
@@ -55,8 +56,9 @@
 
 ## 简体中文
 
-### 未发布
+### 尚未发布
 
+- 修正双语文档中 V4 真机验收、S2 模拟器验收、独立 Agent 试验及剩余验证边界的表述。
 - 新增可选 `Q20_SIM_NET=open`（默认 `restricted`）、`cmd NAME [--card]` 探针命令透传以及按网络模式分流的 `tests/accept_sim.py network`；`start` 与 `status` 报告 `net` 模式。
 - 补充 [S3](evidence/simulator-v1.3.2.md#简体中文) TCG 观测记录：开放外网冷启动、两次 HTTPS HEAD（`HTTP 200 / Qt 0`）、客体内真实系统 Hub 点击返回（`hub.caller: "hub"`）、首装回退 `rc=2` 变体及基于 v1.3.2 的复测结果。
 
