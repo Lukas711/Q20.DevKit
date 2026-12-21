@@ -28,6 +28,7 @@ FAILED marks a negative control. SUPERSEDED marks advice replaced by later evide
 | H1 | [1.2.0 release checks](candidate.md#english) local builds, regression and distribution |
 | H2 | [1.3.0 release checks](release-v1.3.0.md#english) repeat host tests, ARM and x86 builds, archives and examples |
 | H3 | [1.3.1 release checks](release-v1.3.1.md#english) repeat builds, distributions and Docker/Podman VM acceptance |
+| H4 | [1.3.2 release checks](release-v1.3.2.md#english) refreshed builds, distributions, VM regression and incorporated V4 hardware evidence |
 | S1 | [Simulator workflow (included in 1.3.0)](simulator.md#english) Classic 720 × 720 x86 probes, injected input, snapshots and failure cases |
 | S2 | [1.3.0 live simulator acceptance](simulator-v1.3.0.md#english) Fedora Docker and Podman KVM, template and snapshot tests |
 
@@ -83,6 +84,7 @@ FAILED 标出失败对照。SUPERSEDED 标出已被后续证据取代的做法�
 | H1 | [1.2.0 · 发布验证](candidate.md#简体中文) 本地构建、回归与分发验证 |
 | H2 | [1.3.0 发布验证](release-v1.3.0.md#简体中文) 主机回归、ARM 与 x86 构建、归档和示例 |
 | H3 | [1.3.1 发布验证](release-v1.3.1.md#简体中文) 构建、分发与 Docker/Podman 运行验收 |
+| H4 | [1.3.2 发布验证](release-v1.3.2.md#简体中文) 构建、分发和虚拟机回归及纳入 V4 真机证据 |
 | S1 | [1.3.0 收录 · 模拟器](simulator.md#简体中文) 模板的 x86 调试版在 Classic 720×720 模拟器运行，含探针、输入注入、快照与失败对照 |
 | S2 | [1.3.0 虚拟机运行验收](simulator-v1.3.0.md#简体中文) Fedora Docker 与 Podman KVM、模板和快照实测 |
 

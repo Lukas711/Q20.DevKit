@@ -4,7 +4,7 @@
 
 ## English
 
-**Use Q20.DevKit v1.3.1 or newer.** Both source and Skill archives include this tool. If the SDK is ready, generate TapBook using [Quick start](../QUICKSTART.md) and return with `cd "$Q20_DEVKIT"`. Otherwise prepare the SDK below first. You only need the generated app for project commands. No phone or development password is needed.
+**Use Q20.DevKit v1.3.2 or newer.** Both source and Skill archives include this tool. If the SDK is ready, generate TapBook using [Quick start](../QUICKSTART.md) and return with `cd "$Q20_DEVKIT"`. Otherwise prepare the SDK below first. You only need the generated app for project commands. No phone or development password is needed.
 
 ### What the VM can test
 
@@ -35,7 +35,7 @@ Set `BB10_NDK` and `BB10_JRE` following [Build](build.md#english), then run `./q
 
 ### Container engine on Fedora
 
-Docker is the default in v1.3.1. The release also supports rootless Podman with `Q20_SIM_ENGINE=podman`. A dedicated simulator directory is required for the private SELinux volume labels. The container uses host networking and preserves the host UID with `--userns=keep-id`. Keep all forwarded ports on loopback. When using Podman, substitute `podman` for `docker` in the SDK extraction examples.
+Docker is the default. Q20.DevKit v1.3.1 and newer support rootless Podman with `Q20_SIM_ENGINE=podman`. A dedicated simulator directory is required for the private SELinux volume labels. The container uses host networking and preserves the host UID with `--userns=keep-id`. Keep all forwarded ports on loopback. When using Podman, substitute `podman` for `docker` in the SDK extraction examples.
 
 ```bash
 export Q20_SIM_ENGINE=podman
@@ -158,7 +158,7 @@ Keep all forwarded ports on `127.0.0.1`. Telnet uses a fixed developer account. 
 
 ## 简体中文
 
-**使用 Q20.DevKit v1.3.1 或更新版本**。源码和 Skill 归档均含此工具。已备好 SDK 时，按[快速开始](../QUICKSTART.md)生成 TapBook，再用 `cd "$Q20_DEVKIT"` 返回。缺少 SDK 时先按下文准备，执行工程命令前再生成应用。无需手机或开发密码。
+**使用 Q20.DevKit v1.3.2 或更新版本**。源码和 Skill 归档均含此工具。已备好 SDK 时，按[快速开始](../QUICKSTART.md)生成 TapBook，再用 `cd "$Q20_DEVKIT"` 返回。缺少 SDK 时先按下文准备，执行工程命令前再生成应用。无需手机或开发密码。
 
 ### 定位与边界
 
@@ -193,7 +193,7 @@ sudo apt-get install -y libc6-i386 lib32stdc++6 lib32z1 qemu-utils
 
 ### Fedora 容器环境
 
-v1.3.1 默认使用 Docker，同时支持 rootless Podman（`Q20_SIM_ENGINE=podman`）。请为模拟器选择独立目录，Podman 会为挂载目录设置私有 SELinux 标签。容器使用主机网络及 `--userns=keep-id` 保留宿主 UID，转发端口仍仅绑定回环地址。若用 Podman 提取 SDK，上面的提取命令可将 `docker` 换为 `podman`。
+默认使用 Docker。v1.3.1 及后续版本支持 rootless Podman（`Q20_SIM_ENGINE=podman`）。请为模拟器选择独立目录，Podman 会为挂载目录设置私有 SELinux 标签。容器使用主机网络及 `--userns=keep-id` 保留宿主 UID，转发端口仍仅绑定回环地址。若用 Podman 提取 SDK，上面的提取命令可将 `docker` 换为 `podman`。
 
 ```bash
 export Q20_SIM_ENGINE=podman

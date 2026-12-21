@@ -4,6 +4,10 @@
 
 ## English
 
+### 1.3.2 · 2026-12-21
+
+- Promoted the completed [V4 hardware acceptance](evidence/device-v1.3.1.md#english) into the release: all four templates, actual counter tap and persistence, repeat HTTPS, actual Hub caller=hub and all ordinary updates. Updated both languages and the Skill, rebuilt the distributions and increased the ordinary example build IDs.
+
 ### 1.3.1 · 2026-12-20
 
 - Post-release 2026-12-21: completed [V4 physical device acceptance](evidence/device-v1.3.1.md#english) of all four templates, including a positive actual Hub caller=hub, ordinary updates and closed diagnostic ports.
@@ -45,6 +49,10 @@
 - Added minimal, standard, network and hub, PocketTally, a standalone Skill, evidence index and regressions.
 
 ## 简体中文
+
+### 1.3.2 · 2026-12-21
+
+- 正式收录 [V4 真机验收](evidence/device-v1.3.1.md#简体中文)：四种模板、实际计数点击和持久化、两次 HTTPS、真实 Hub caller=hub 及普通包覆盖更新。同步双语说明和 Skill，重新构建分发包并递增普通示例 buildId。
 
 ### 1.3.1 · 2026-12-20
 

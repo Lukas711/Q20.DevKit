@@ -33,6 +33,7 @@ evidence/build-matrix-v1.1.json
 evidence/build-matrix-v1.2.0.json
 evidence/build-matrix-v1.3.0.json
 evidence/build-matrix-v1.3.1.json
+evidence/build-matrix-v1.3.2.json
 evidence/build-matrix.json
 evidence/candidate.md
 evidence/device-build-matrix-v1.3.1.json
@@ -40,10 +41,13 @@ evidence/device-v1.1.md
 evidence/device-v1.3.1.md
 evidence/examples-v1.3.0.json
 evidence/examples-v1.3.1.json
+evidence/examples-v1.3.2.json
 evidence/release-v1.3.0.md
 evidence/release-v1.3.1.md
+evidence/release-v1.3.2.md
 evidence/sim-build-matrix-v1.3.0.json
 evidence/sim-build-matrix-v1.3.1.json
+evidence/sim-build-matrix-v1.3.2.json
 evidence/simulator-v1.3.0.md
 evidence/simulator.md
 evidence/source-map.md

@@ -2,12 +2,12 @@
 
 Independent community project · 独立社区项目 · [Disclaimer / 免责声明](Q20.DevKit-NOTICE.txt)
 
-Get the [v1.3.1 downloads](https://github.com/Lukas711/Q20.DevKit/releases/tag/v1.3.1) or clone the release tag in a fresh directory. Both ARM and VM workflows are included.
+Get the [v1.3.2 downloads](https://github.com/Lukas711/Q20.DevKit/releases/tag/v1.3.2) or clone the release tag in a fresh directory. Both ARM and VM workflows are included.
 
-下载 [v1.3.1](https://github.com/Lukas711/Q20.DevKit/releases/tag/v1.3.1)，或在新目录克隆发布标签。两种方式均包含 ARM 和模拟器流程。
+下载 [v1.3.2](https://github.com/Lukas711/Q20.DevKit/releases/tag/v1.3.2)，或在新目录克隆发布标签。两种方式均包含 ARM 和模拟器流程。
 
 ```bash
-git clone --branch v1.3.1 https://github.com/Lukas711/Q20.DevKit.git
+git clone --branch v1.3.2 https://github.com/Lukas711/Q20.DevKit.git
 cd Q20.DevKit
 ```
 
@@ -43,9 +43,9 @@ Use [PocketTally](examples/PocketTally/README.md) to add reset and save feedback
 
 ## Optional VM check · 可选虚拟机预检
 
-Use v1.3.1 or newer for this step. Follow [setup](docs/simulator.md#english) in the kit root (`cd "$Q20_DEVKIT"`) first. Docker is the default. Set Q20_SIM_ENGINE=podman for rootless Podman on Fedora. With the VM ready, return to the generated TapBook project in the same shell. No device credentials are needed.
+Use v1.3.2 or newer for this step. Follow [setup](docs/simulator.md#english) in the kit root (`cd "$Q20_DEVKIT"`) first. Docker is the default. Set Q20_SIM_ENGINE=podman for rootless Podman on Fedora. With the VM ready, return to the generated TapBook project in the same shell. No device credentials are needed.
 
-这一步使用 v1.3.1 或更新版本。先回到工具包根目录（`cd "$Q20_DEVKIT"`），完成[首次搭建](docs/simulator.md#简体中文)，默认使用 Docker；Fedora 上可设置 Q20_SIM_ENGINE=podman 使用 rootless Podman。等虚拟机就绪后在同一终端回到生成的 TapBook 目录。无需手机凭据。
+这一步使用 v1.3.2 或更新版本。先回到工具包根目录（`cd "$Q20_DEVKIT"`），完成[首次搭建](docs/simulator.md#简体中文)，默认使用 Docker；Fedora 上可设置 Q20_SIM_ENGINE=podman 使用 rootless Podman。等虚拟机就绪后在同一终端回到生成的 TapBook 目录。无需手机凭据。
 
 ```bash
 cd "$Q20_DEVKIT/../TapBook"

@@ -47,7 +47,7 @@ See [setup](../docs/simulator.md#english) and [measurements](../evidence/simulat
 |---|---|
 | Engine installed but doctor reports engineAccess=false | Check docker info or podman info and current session access to the engine |
 | Fast KVM boot reports profile=unconfirmed | Once menu selection is sent and guest services start, run wait to verify the actual Classic 720 × 720 profile. v1.3.1 avoids the old 180 s fallback delay |
-| No q20sim.py | Use v1.3.1 or newer. Check that simulator/q20sim.py is present |
+| No q20sim.py | Use v1.3.2 or newer. Check that simulator/q20sim.py is present |
 | `START SERVICE: screen` stalls | Generic vmware-svga lacks the required 3D backend. Use qemu-vmvga with 3d=on,vgpu=9, DXVK and Mesa llvmpipe |
 | Runlevel 2 bbio hangs, peer not authenticated | -cpu max halted the kernel and -smp 2 crashed early. Keep -accel tcg -cpu Nehalem -smp 1 |
 | Wrong model or 1280 × 768 | The five-second menu near 33 s defaulted to another profile. Read VGA via pmemsave and select 5. Confirm Classic [720x720] with wait |
@@ -110,7 +110,7 @@ Headless services lack standalone v4 evidence. Historical run_when_backgrounded 
 |---|---|---|
 | 容器引擎已安装但 doctor 显示 engineAccess=false | 检查 docker info 或 podman info，确认当前会话可以访问容器引擎 | S2 |
 | KVM 快速启动返回 profile=unconfirmed | 选型已发送且客体服务已启动时，继续 wait 核对实际 Classic 720×720 配置。v1.3.1 已修复旧版 180 s 空等 | S2 |
-| 找不到 q20sim.py | 使用 v1.3.1 或更新版本，核对 simulator/q20sim.py 存在 | S1 |
+| 找不到 q20sim.py | 使用 v1.3.2 或更新版本，核对 simulator/q20sim.py 存在 | S1 |
 | 启动停在 `START SERVICE: screen` | 通用 QEMU `vmware-svga` 缺少 3D 后端。改用 `qemu-vmvga` `3d=on,vgpu=9` + DXVK + Mesa llvmpipe | [模拟器](../docs/simulator.md#简体中文)，S1，FAILED |
 | Runlevel 2 `bbio` 后停住且部署报 `peer not authenticated` | 勿用 `-cpu max`（内核 Halt）；勿用 `-smp 2`（早期崩溃）。改用 `-accel tcg -cpu Nehalem -smp 1` | [模拟器](../docs/simulator.md#简体中文)，S1，FAILED |
 | `modelname` 不是 Classic / 启动成 1280×768 | 错过启动 33 s 处的 5 s 菜单窗口。通过 `pmemsave` 读 VGA 文本缓冲并选择菜单 `5` | `wait` 校验 `Classic [720x720]`，S1 |

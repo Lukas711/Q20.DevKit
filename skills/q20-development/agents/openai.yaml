@@ -4,4 +4,4 @@ interface:
   icon_large: "./assets/icon-large.png"
   brand_color: "#34DBAD"
   short_description: "Q20 v4 Cascades and Docker/Podman VM · 原生开发与虚拟机验收"
-  default_prompt: "Use $q20-development v1.3.1 to build a native Q20 app and optionally verify it in Docker or Podman. 使用此 Skill 创建 Q20 原生应用并可选执行虚拟机验收。"
+  default_prompt: "Use $q20-development v1.3.2 to build a native Q20 app and optionally verify it in Docker or Podman. 使用此 Skill 创建 Q20 原生应用并可选执行虚拟机验收。"

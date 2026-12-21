@@ -12,11 +12,11 @@
 
 | 你想做什么 | 从哪里开始 | 能确认什么 |
 |---|---|---|
-| 生成工程，构建可交付的包 | [v1.3.1 下载](https://github.com/Lukas711/Q20.DevKit/releases/tag/v1.3.1) 或 `main`，按[快速开始](QUICKSTART.md)操作 | 清单、导出入口、QML 资源、SHA-256 和探针状态 |
-| 在没有手机时调试 | 使用 v1.3.1，按[模拟器指南](docs/simulator.md#简体中文)准备 Docker 或 Podman、SDK 和磁盘镜像 | x86 调试版的启动、界面树、模拟输入和日志 |
+| 生成工程，构建可交付的包 | [v1.3.2 下载](https://github.com/Lukas711/Q20.DevKit/releases/tag/v1.3.2) 或 `main`，按[快速开始](QUICKSTART.md)操作 | 清单、导出入口、QML 资源、SHA-256 和探针状态 |
+| 在没有手机时调试 | 使用 v1.3.2，按[模拟器指南](docs/simulator.md#简体中文)准备 Docker 或 Podman、SDK 和磁盘镜像 | x86 调试版的启动、界面树、模拟输入和日志 |
 | 确认真实设备行为 | 经授权后按[真机部署](docs/device.md#简体中文)和[模板验收](docs/acceptance.md#简体中文)操作 | 物理输入、实际 HTTPS、系统 Hub、覆盖安装等需逐项实测 |
 
-**v1.3.1 新增**　源码包与 Skill 包均包含 Docker 与 rootless Podman 支持、KVM 实测、四模板验收脚本和快速启动标记修复。参见[发布验证](evidence/release-v1.3.1.md#简体中文)。仓库不含 SDK、模拟器磁盘、固件或越狱工具。原厂系统、其他越狱版本和其他机型未经验证。
+**v1.3.2 新增**　本版正式收录 V4 四模板真机证据和真实系统 Hub caller=hub 正例，同时保留已验收的 Docker、Podman 模拟器开发流程。参见[发布验证](evidence/release-v1.3.2.md#简体中文)。仓库不含 SDK、模拟器磁盘、固件或越狱工具。原厂系统、其他越狱版本和其他机型未经验证。
 
 ## 第一个应用
 
@@ -35,7 +35,7 @@ cd ../TapBook
 
 ## 选择模板
 
-创建时加 `--template 名称`。四种模板均有[普通和探针构建记录](evidence/build-matrix-v1.3.1.json)。
+创建时加 `--template 名称`。四种模板均有[普通和探针构建记录](evidence/build-matrix-v1.3.2.json)。
 
 | 模板 | 功能 | 真机证据 |
 |---|---|---|
@@ -65,7 +65,7 @@ python3 "$Q20_DEVKIT/simulator/q20sim.py" stop
 
 ## 使用 Agent
 
-从 [AGENTS.md](AGENTS.md#简体中文) 开始。可用 Q20_DEVKIT 指向工具包根目录。支持 Skill 的客户端可将 `Q20.DevKit-skill-v1.3.1.tar.gz` 解到空目录，安装其中的 `q20-development` 文件夹。`assets/Q20.DevKit` 已包含工具包。两种方式均需独立 SDK。
+从 [AGENTS.md](AGENTS.md#简体中文) 开始。可用 Q20_DEVKIT 指向工具包根目录。支持 Skill 的客户端可将 `Q20.DevKit-skill-v1.3.2.tar.gz` 解到空目录，安装其中的 `q20-development` 文件夹。`assets/Q20.DevKit` 已包含工具包。两种方式均需独立 SDK。
 
 ## 设备与维护
 
