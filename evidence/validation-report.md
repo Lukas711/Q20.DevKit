@@ -4,7 +4,7 @@
 
 ## English
 
-See [1.1 device results](device-v1.1.md#english) for later network and Hub tests.
+This is the 1.0 acceptance record. See [1.1 device results](device-v1.1.md#english) for subsequent network and Hub tests, and [V4 on v1.3.1](device-v1.3.1.md#english) for all four templates, the actual counter tap, process restart persistence and confirmed system Hub caller classification.
 
 ### V1 · Classic Q20 jailbreak v4
 
@@ -30,13 +30,13 @@ The second run showed Page → Container [0,0,720,720], labels Q20KitCheck and �
 - BUILD-VERIFIED after the fix. [Eight builds](build-matrix.json) covered both modes of all four templates through build, package and test. Timestamps and random keys change hashes.
 - Mock deployer cases covered PIDs, failure tokens, false zero exits, page load failure and update order. Later status boolean, artifact identity and help refinements had offline regression only.
 - An independent agent with only the Skill and kit generated [PocketTally](../examples/PocketTally/README.md#english) 0.1.0.1 with Chinese increment, reset, QSettings sync, limit and error feedback. Ordinary SHA-256 `15404dd20ef74e1c610a00e5854bfaa33c668c54925f9387578c42a323fadd0c`. C++98 host stubs passed. Three missing pages were added with a link test.
-- UNVERIFIED in 1.0 on device were network, hub, minimal, PocketTally, standard taps, restart persistence, prompts and data migration. Network and Hub were tested later. Other models and a fresh SDK installation remain unverified.
+- UNVERIFIED in 1.0 on device were network, hub, minimal, PocketTally, standard taps, restart persistence, prompts and data migration. V4 later covered network, hub, minimal, standard taps and standard process restart persistence. PocketTally-specific hardware behavior, permission prompts, data migration, other models and a fresh SDK installation remain unverified.
 
 The extracted Skill passed quick_validate.py and nine offline tests. Its embedded kit generated Portable, which built and tested independently with the host SDK. The distribution included two ordinary BARs and SHA256SUMS separately. Archives excluded build output and credentials.
 
 ## 简体中文
 
-以下为 1.0 基线。后续 network 和 hub 的新记录见 [1.1 真机验收](device-v1.1.md#简体中文)。
+以下为 1.0 验收记录。后续 network 和 hub 见 [1.1 真机验收](device-v1.1.md#简体中文)，四模板、计数实按、进程重启持久化及系统 Hub 调用来源正例见 [v1.3.1 的 V4 真机验收](device-v1.3.1.md#简体中文)。
 
 ### V1 · Classic Q20 越狱 v4
 
@@ -62,7 +62,7 @@ The extracted Skill passed quick_validate.py and nine offline tests. Its embedde
 - BUILD-VERIFIED，修复后的 minimal、standard、network、hub 各两种模式，均通过 build、package 和 test。参见[八包记录](build-matrix.json)。重建包含时间和随机开发密钥，哈希不要求跨次一致。
 - 主机测试用模拟部署器覆盖 PID、失败 token、零退出码误报、页面加载失败和更新顺序。真实部署后 CLI 又细化了 status 的布尔值、产物标识和帮助说明，这些调整只做离线回归。
 - 独立 Agent 不继承会话，只从 Skill 和工具包启动，生成 PocketTally 0.1.0.1。中文加一、归零、QSettings 同步、上限和错误提示。普通包 SHA-256 为 15404dd20ef74e1c610a00e5854bfaa33c668c54925f9387578c42a323fadd0c。主机 C++98 替身测试通过。其报告的三个缺页已补齐，加入相对链接测试。[重建示例](../examples/PocketTally/README.md#简体中文)。
-- UNVERIFIED，1.0 未在设备执行 network、hub、minimal、PocketTally。network 和 hub 后续已上机，详见 [1.1 系列记录](device-v1.1.md#简体中文)，未验证标准模板按钮实按、跨重启保存、系统权限弹窗和旧数据迁移。没有其他机型结论，也没有验证全新主机安装 SDK。
+- UNVERIFIED，1.0 未在设备执行 network、hub、minimal、PocketTally，也未验证标准模板按钮实按、进程重启保存、权限弹窗和旧数据迁移。V4 后续已覆盖 network、hub、minimal、标准模板实按及进程重启保存。PocketTally 专属真机行为、权限弹窗、旧数据迁移、其他机型及全新主机安装 SDK 仍待验证。
 
 ### 分发自检
 

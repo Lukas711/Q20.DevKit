@@ -6,7 +6,7 @@
 
 ### First request (V2, B1, T2)
 
-The [VM](simulator.md#english) blocks external networking. Check initial UI and the expected restricted-network error as observed in [S2](../evidence/simulator-v1.3.0.md#english). For [hardware acceptance](acceptance.md#english), network loads system roots in QThread after a click, adds them to defaults on the model thread and creates QNetworkAccessManager (QNAM). It sends one HTTPS HEAD and shows HTTP status and Qt error. Use a bounded GET if your service lacks HEAD. Two Q20 v4 requests in one process saw HTTP 200, Qt 0, 125 system roots and preparation of 4724 then 2 ms. Measure other services independently.
+The [VM](simulator.md#english) blocks external networking. Check initial UI and the expected restricted-network error as observed in [S2](../evidence/simulator-v1.3.0.md#english). For [hardware acceptance](acceptance.md#english), network loads system roots in QThread after a click, adds them to defaults on the model thread and creates QNetworkAccessManager (QNAM). It sends one HTTPS HEAD and shows HTTP status and Qt error. Use a bounded GET if your service lacks HEAD. [V2](../evidence/device-v1.1.md#english) recorded HTTP 200, Qt 0, 125 system roots and preparation of 4724 then 2 ms in one process. [V4](../evidence/device-v1.3.1.md#english) repeated the two successful requests with preparation of 4876 then 0 ms. Measure other services independently.
 
 ```cpp
 // Log counts for each set only. Keep certificates and requests private.
@@ -51,7 +51,7 @@ Request `<permission>run_when_backgrounded</permission>` for sustained work such
 
 ### 从一次请求开始（V2、B1、T2）
 
-network 模板在按键后由 QThread 读系统证书，线程完成后在模型线程装入默认集合，再创建 QNetworkAccessManager（QNAM）。仅发一次 HTTPS HEAD，显示 HTTP 状态与 Qt 错误号。将示例地址换成自己的端点，服务不支持 HEAD 时可改用有界 GET。本次在 Q20 v4 上连续两次收到 HTTP 200、Qt 0，125 张系统根，首次准备耗时 4724 ms，第二次 2 ms。数字来自同一进程的两次请求，不能推断其他服务的性能。
+network 模板在按键后由 QThread 读系统证书，线程完成后在模型线程装入默认集合，再创建 QNetworkAccessManager（QNAM）。仅发一次 HTTPS HEAD，显示 HTTP 状态与 Qt 错误号。将示例地址换成自己的端点，服务不支持 HEAD 时可改用有界 GET。[V2](../evidence/device-v1.1.md#简体中文) 在同一进程内记录两次 HTTP 200、Qt 0，125 张系统根，准备耗时 4724 ms、2 ms。[V4](../evidence/device-v1.3.1.md#简体中文) 复验两次请求均成功，准备耗时 4876 ms、0 ms。其他服务的性能需独立测量。
 
 ```cpp
 // 诊断时分别记录两个集合的数量，避免打印证书或请求内容。

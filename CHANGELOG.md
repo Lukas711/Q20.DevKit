@@ -4,6 +4,10 @@
 
 ## English
 
+### Unreleased
+
+- Clarify bilingual documentation on the completed V4 hardware and S2 simulator results, the independent-agent trial and remaining validation gaps.
+
 ### 1.3.2 · 2026-12-21
 
 - Promoted the completed [V4 hardware acceptance](evidence/device-v1.3.1.md#english) into the release: all four templates, actual counter tap and persistence, repeat HTTPS, actual Hub caller=hub and all ordinary updates. Updated both languages and the Skill, rebuilt the distributions and increased the ordinary example build IDs.
@@ -49,6 +53,10 @@
 - Added minimal, standard, network and hub, PocketTally, a standalone Skill, evidence index and regressions.
 
 ## 简体中文
+
+### 尚未发布
+
+- 修正双语文档中 V4 真机验收、S2 模拟器验收、独立 Agent 试验及剩余验证边界的表述。
 
 ### 1.3.2 · 2026-12-21
 

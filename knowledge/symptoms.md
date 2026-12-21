@@ -33,13 +33,13 @@ Start with the most discriminating check. See the [evidence map](../evidence/sou
 | Audio stalls or seek produces noise | Inspect unread bytes, 206, Content-Range, old callbacks and readyRead-only waits | A2 |
 | Sound without moving video | Put FWC inside Container, bind the matching window and retest without long text | B1 |
 | FM available but creation returns 12 | Both calls failed. The project used network radio | A2, FAILED |
-| Hub review says caller=other | Check last.received. If unchanged open from Hub and return without rerunning hub. If advanced with VIEW, match and completion, check for the 1.1 suffix issue | [Retest](../docs/acceptance.md#english), V3 |
+| Hub review says caller=other | Check last.received. If unchanged open from Hub and return without rerunning hub. If advanced with VIEW, match and completion, check for the 1.1 suffix issue. The corrected caller label passed the V4 physical retest | [Retest](../docs/acceptance.md#english), V3, V4 |
 | Long press works but tap NoTarget=1 | Keep the data filter and add an exact pim URI filter | C1 |
 | Hub opens home or overwrites a draft | Parse attributes, match account and item, clear pooled state and reload next time | C1, C2 |
 | Hub actions missing after reinstall | Register actions before update. Accounts still try update first | C2, SUPERSEDED |
 | Notification InvalidRequest 2 or no vibration | Check post_notification and OS/app policy. Verify physical feedback independently | C2 |
 
-### Simulator (S1 only)
+### Simulator (S1, S2)
 
 See [setup](../docs/simulator.md#english) and [measurements](../evidence/simulator.md#english). These checks concern the guest only.
 
@@ -98,13 +98,13 @@ Headless services lack standalone v4 evidence. Historical run_when_backgrounded 
 | 音频停在十几秒、seek 后噪音 | 看 unread、206 和 Content-Range、旧请求回调、是否只等 readyRead | A2 |
 | 有声无画或画面不走 | FWC 放入 Container，绑定匹配窗口，去掉大段文本做同片对照 | B1 |
 | FM 报可用却创建设备返回 12 | 两种接口请求都失败，项目改用网络电台 | FAILED，A2 |
-| Hub 自测通过但 review 显示 caller=other | 先看 last.received 是否增长。未增长时从系统 Hub 点击并返回，勿重跑 hub 覆盖证据。若已增长且 VIEW、匹配与返回正常，检查是否为漏认安装后缀的 1.1 探针，见[复验说明](../docs/acceptance.md#简体中文) | V3 |
+| Hub 自测通过但 review 显示 caller=other | 先看 last.received 是否增长。未增长时从系统 Hub 点击并返回，勿重跑 hub 覆盖证据。若已增长且 VIEW、匹配与返回正常，检查是否为漏认安装后缀的 1.1 探针。修正后的来源标签已通过 V4 真机复验，见[复验说明](../docs/acceptance.md#简体中文) | V3、V4 |
 | Hub 长按可用而点击 NoTarget=1 | 保留 data filter，另加精确 pim URI filter | C1 |
 | Hub 进入首页、旧草稿覆盖新内容 | 解析 attributes，核对账户与条目，回池清内存，下轮重载 | C1、C2 |
 | Hub 重装后动作不见 | 动作优先 register、失败再 update。账户仍先 update | SUPERSEDED，C2 |
 | 通知 InvalidRequest 2 或无振动 | 检查 post_notification、系统和应用通知策略，独立验证物理效果 | C2 |
 
-### 模拟器（S1，非设备证据）
+### 模拟器（S1、S2）
 
 | 症状 | 优先检查与修复 | 验证与证据 |
 |---|---|---|

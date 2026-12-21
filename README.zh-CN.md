@@ -61,11 +61,13 @@ python3 "$Q20_DEVKIT/tests/accept_sim.py" standard
 python3 "$Q20_DEVKIT/simulator/q20sim.py" stop
 ```
 
-[S2](evidence/simulator-v1.3.0.md#简体中文)记录 Fedora Docker 和 Podman 环境中的 KVM 实测，包括冷启动、快照和四种模板验收。KVM 冷启动至部署就绪约 2.5–3 分钟，快照启动后 wait 约 0.4 秒。[S1 观测](evidence/simulator.md#简体中文)中，四个模板均能在 720 × 720 的 Classic 客体启动。纯软件模拟冷启动至部署就绪约 26–37 分钟，从快照启动约 25 秒。恢复后截图可能冻结，优先查看 `app.state=ready` 与界面树。客体无法访问外网，Hub 发布和卡片仍待真机验收。`build/sim/` 下的 x86 包仅供模拟器使用，交付前重新运行 `./q20 build` 和 `./q20 test`。
+[S2](evidence/simulator-v1.3.0.md#简体中文)记录 Fedora Docker 和 Podman 环境中的 KVM 实测，包括冷启动、快照和四种模板验收。KVM 冷启动至部署就绪约 2.5–3 分钟，快照启动后 wait 约 0.4 秒。[S1](evidence/simulator.md#简体中文)记录纯软件模拟冷启动至部署就绪约 26–37 分钟，从快照启动约 25 秒。恢复后截图可能冻结，优先查看 `app.state=ready` 与界面树。S2 已验证客体外网受限时的预期 HTTPS 错误、合成 Hub 条目的重复发布及 broker/卡片调用。[V4](evidence/device-v1.3.1.md#简体中文)另在 Q20 越狱 v4 真机验证了两次成功的 HTTPS HEAD、真实系统 Hub 打开返回及 `caller=hub`。开发新应用时需复验目标服务和 Hub 动作。`build/sim/` 下的 x86 包仅供模拟器使用，交付前重新运行 `./q20 build` 和 `./q20 test`。
 
 ## 使用 Agent
 
 从 [AGENTS.md](AGENTS.md#简体中文) 开始。可用 Q20_DEVKIT 指向工具包根目录。支持 Skill 的客户端可将 `Q20.DevKit-skill-v1.3.2.tar.gz` 解到空目录，安装其中的 `q20-development` 文件夹。`assets/Q20.DevKit` 已包含工具包。两种方式均需独立 SDK。
+
+[1.0 独立 Agent 试验](evidence/validation-report.md#简体中文)仅使用工具包与 Skill 开发出了 PocketTally。v1.3.2 两份发行归档均通过脚本化的新工程构建、修改与重建检查。基于 v1.3.2 的新一轮独立 Agent 开发试验以及全新主机的 SDK 安装仍待验证。
 
 ## 设备与维护
 
