@@ -1,0 +1,58 @@
+[
+  {
+    "template": "minimal",
+    "mode": "probe",
+    "id": "org.q20devkit.q20v131minimal",
+    "version": "0.1.0.1",
+    "sha256": "e6ea332a15a56d39628b843063679e15bbcaebc5d9eb5a1e881fba0b32b030bd"
+  },
+  {
+    "template": "minimal",
+    "mode": "ordinary",
+    "id": "org.q20devkit.q20v131minimal",
+    "version": "0.1.0.2",
+    "sha256": "29b79ca523ebe664b7c30205d2d2a9f66d4af76be30e9bf3e70ca969698f59ee"
+  },
+  {
+    "template": "standard",
+    "mode": "probe",
+    "id": "org.q20devkit.q20v131standard",
+    "version": "0.1.0.1",
+    "sha256": "907b3dfe93b299ea495a9f049d758eb53966e5a1be192e6d5704bf76e41fc6a7"
+  },
+  {
+    "template": "standard",
+    "mode": "ordinary",
+    "id": "org.q20devkit.q20v131standard",
+    "version": "0.1.0.2",
+    "sha256": "a4a2687782da5f0e706ca31c828b8d27b1faad85ae5f32a5141a60189385668b"
+  },
+  {
+    "template": "network",
+    "mode": "probe",
+    "id": "org.q20devkit.q20v131net",
+    "version": "0.1.0.1",
+    "sha256": "4b27ea9cab36fcc4093c19d87d28572653a073f1fe334dbdca931fb89f9705b2"
+  },
+  {
+    "template": "network",
+    "mode": "ordinary",
+    "id": "org.q20devkit.q20v131net",
+    "version": "0.1.0.2",
+    "sha256": "439e2af606ca8b2ac2ade0b3c089f745e9c9a5ac052620bed3465dacb9dcee5e"
+  },
+  {
+    "template": "hub",
+    "mode": "probe",
+    "id": "org.q20devkit.q20v131hub",
+    "version": "0.1.0.1",
+    "sha256": "bf1bc02a29b173f7f4879a4a9ae9c1a570e9dc100233aa8426206b756a25d12b"
+  },
+  {
+    "template": "hub",
+    "mode": "ordinary",
+    "id": "org.q20devkit.q20v131hub",
+    "version": "0.1.0.2",
+    "sha256": "0f590561d17ac0ff0ec64afb7a0ce7e936de789578273980df5d96f0641a9a29"
+  }
+]

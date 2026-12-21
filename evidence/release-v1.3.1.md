@@ -14,7 +14,7 @@ The baseline is the final Docker and Podman acceptance on main, recorded in [S2]
 | BUILD-VERIFIED | [Four ordinary examples](examples-v1.3.1.json) with build IDs increased from v1.3.0 |
 | SIMULATOR-OBSERVED | Fresh 1.3.1 release-source tests restored the verified clean snapshots on Docker 29.10.2 and Podman 6.2.1. All four template cases passed on each engine, with probe identity, UI, template behavior, ARM coexistence, snapshot restore and stop checked. Deployment seconds (standard/minimal/network/hub): Docker 5.5/5.6/5.6/5.6, Podman 5.6/5.6/5.6/6.0 |
 | SIMULATOR-OBSERVED | S2 covers the complete cold-boot, snapshot, marker recovery, probe, GDB and four-template observations on Docker and Podman |
-| UNVERIFIED | New physical device tests for 1.3.1 |
+| UNVERIFIED at release | Physical tests were performed later; see [V4](device-v1.3.1.md#english) for the 2026-12-21 four-template device acceptance, positive actual Hub caller and ordinary updates |
 
 SDK host 10.3.1.12, target 10.3.1.995, Qt 4.8.6 and JRE 1.7.0_51. The release includes both container backends and only ordinary ARM BAR examples. SDKs and VM disks remain external.
 
@@ -30,6 +30,6 @@ SDK host 10.3.1.12, target 10.3.1.995, Qt 4.8.6 and JRE 1.7.0_51. The release in
 | BUILD-VERIFIED | [四个普通示例](examples-v1.3.1.json)，buildId 在 v1.3.0 基础上递增 |
 | SIMULATOR-OBSERVED | 使用 1.3.1 发布源码在 Docker 29.10.2、Podman 6.2.1 各恢复已验的干净快照。两种后端四类模板均通过，覆盖探针身份、界面、功能、ARM 共存、快照恢复和关闭。部署耗时（standard/minimal/network/hub，秒）：Docker 5.5/5.6/5.6/5.6，Podman 5.6/5.6/5.6/6.0 |
 | SIMULATOR-OBSERVED | S2 记录 Docker、Podman 完整冷启动、快照、标记恢复、探针、GDB 及模板观测 |
-| UNVERIFIED | 1.3.1 新的真机测试 |
+| 发布时 UNVERIFIED | 2026-12-21 已完成后续 [V4](device-v1.3.1.md#简体中文) 四模板真机验收、真实 Hub 来源正例及普通包更新 |
 
 SDK host 10.3.1.12、target 10.3.1.995、Qt 4.8.6 和 JRE 1.7.0_51。本版包含两种容器后端，仅发布普通 ARM BAR 示例。SDK 与虚拟机盘由用户自行准备。

@@ -41,7 +41,7 @@ From the system Hub sidebar verify exactly one Q20HubCheck account and one Local
 python3 "$Q20_DEVKIT/tests/accept_demo.py" review --device-ok
 ```
 
-Probe builds retain stamp, action, caller category, match, completion and pooling. Review requires the system Hub, VIEW, pim, matching item and successful sendCardDone. Record OS-dependent pooling separately. Count accounts and items and check the page and return location manually. Before a repeat run, use the full hub case to reset the previous caller to other. Keep raw invocation payloads out of logs.
+Probe builds retain stamp, action, caller category, match, completion and pooling. Review requires the system Hub, VIEW, pim, matching item and successful sendCardDone. Record OS-dependent pooling separately. Count accounts and items and check the page and return location manually. Before a repeat run, use the full hub case to reset the previous caller to other. Keep raw invocation payloads out of logs. [V4](../evidence/device-v1.3.1.md#english) confirmed the positive real Hub case on v1.3.1: baseline received=3 and caller=other, then received=4 and caller=hub after the actual tap and return.
 
 Version 1.1 compared installId directly to sys.pim.messages. A dotted installation suffix could misclassify a real tap. Check that last.received advanced, last.action was VIEW and last.pim, matched and done were 1. The 1.1.1 diagnostic accepts the package alone or a dot and nonempty suffix. The old probe lacked the full ID, so a new host script cannot recompute it. To retest, regenerate from the current template with the same ID and higher buildId, redeploy and open from the actual Hub.
 
@@ -90,7 +90,7 @@ python3 "$Q20_DEVKIT/tests/accept_demo.py" hub --device-ok
 python3 "$Q20_DEVKIT/tests/accept_demo.py" review --device-ok
 ```
 
-卡片仅在探针构建中保存本次构建标记、动作、来源类别、匹配结果、完成与回池状态。review 核对来源为系统 Hub、VIEW、pim、条目匹配和 sendCardDone 成功。回池时机由系统决定，另行记录。人工确认账户及条目数量、页面和返回位置。上次事件可能仍在同一构建中，复验请先跑完整的 hub 用例使上次来源变为 other。日志不应记录原始调用载荷。
+卡片仅在探针构建中保存本次构建标记、动作、来源类别、匹配结果、完成与回池状态。review 核对来源为系统 Hub、VIEW、pim、条目匹配和 sendCardDone 成功。回池时机由系统决定，另行记录。人工确认账户及条目数量、页面和返回位置。上次事件可能仍在同一构建中，复验请先跑完整的 hub 用例使上次来源变为 other。日志不应记录原始调用载荷。[V4](../evidence/device-v1.3.1.md#简体中文)已在 v1.3.1 真机确认从 received=3、caller=other 到实际 Hub 打开返回后的 received=4、caller=hub。
 
 **旧版探针的误判**。1.1 直接把 installId 与 sys.pim.messages 比较。设备可能在后面追加点和安装标识，导致真实点击也显示 other。先看 last.received 是否增长、last.action 是否为 VIEW、last.pim / matched / done 是否为 1。1.1.1 仅在诊断时接受完整包名或包名后跟点及非空后缀。旧探针未保存完整标识，换主机脚本无法重算旧结果。需要复验时，用本版模板生成新工程，沿用相同包 ID 和递增的 buildId，重新部署并从系统 Hub 打开。
 

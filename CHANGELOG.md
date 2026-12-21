@@ -6,6 +6,8 @@
 
 ### 1.3.1 · 2026-12-20
 
+- Post-release 2026-12-21: completed [V4 physical device acceptance](evidence/device-v1.3.1.md#english) of all four templates, including a positive actual Hub caller=hub, ordinary updates and closed diagnostic ports.
+
 - Fix unnecessary KVM startup delay when the transient VGA Classic marker is missed after menu selection, and record Docker Engine live acceptance.
 - Add loopback-only live acceptance for all four templates, and record Fedora KVM results in S2.
 - Support an explicit rootless Podman backend on Fedora with correctly labeled bind mounts and matching host UID. Fully qualify the pinned Debian base image name. Doctor reports engineAccess before setup downloads.
@@ -45,6 +47,8 @@
 ## 简体中文
 
 ### 1.3.1 · 2026-12-20
+
+- 发布后 2026-12-21：完成四种模板 [V4 真机验收](evidence/device-v1.3.1.md#简体中文)，包括真实 Hub 来源 caller=hub 正例、普通包更新和诊断端口关闭。
 
 - 修复 KVM 发出 Classic 选型后漏读瞬时 VGA 标记造成的等待，补充 Docker Engine 实测。
 - 新增四种模板的回环虚拟机验收脚本，S2 记录 Fedora KVM 实测。

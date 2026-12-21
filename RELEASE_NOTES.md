@@ -29,7 +29,7 @@ A simulator validation and tooling update for native Cascades development on Bla
 
 The release passed 39 offline tests, eight ARM builds, eight x86 builds, four ordinary examples, both distribution checks and all four live template acceptance cases on each of Docker and Podman. See [v1.3.1 release evidence](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.1/evidence/release-v1.3.1.md#english) and [S2 live simulator observations](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.1/evidence/simulator-v1.3.0.md#english).
 
-Supply an authorized SDK, JRE and simulator disk locally. The guest runs x86 debug builds with loopback diagnostics. Snapshot boot can leave a frozen screenshot while the probe UI works. Restricted guest networking blocks external HTTPS. Synthetic Hub invocation has been exercised in the VM. Actual physical Hub entry, physical input and network compatibility require hardware checks. Historical Q20 device observations cover versions 1.0–1.1.1, including a pending positive check of the corrected Hub caller label. The supported physical target is Classic Q20 jailbreak v4. Stock firmware, other models and other jailbreak versions remain unverified.
+Supply an authorized SDK, JRE and simulator disk locally. The guest runs x86 debug builds with loopback diagnostics. Snapshot boot can leave a frozen screenshot while the probe UI works. Restricted guest networking blocks external HTTPS. Synthetic Hub invocation has been exercised in the VM. Actual physical Hub entry, physical input and network compatibility require hardware checks. At publication, historical Q20 device observations covered versions 1.0–1.1.1. Post-release hardware acceptance on 2026-12-21 verified all four templates and the corrected Hub caller label in [V4](evidence/device-v1.3.1.md#english). The supported physical target is Classic Q20 jailbreak v4. Stock firmware, other models and other jailbreak versions remain unverified.
 
 ## 简体中文
 
@@ -58,4 +58,4 @@ MIT 许可 · Copyright (c) 2026 Lukas711。
 
 本版通过 39 项离线测试、八个 ARM 构建、八个 x86 构建、四个普通示例、两份分发包检查，以及 Docker 和 Podman 各四种模板的运行验收。详见 [v1.3.1 发布验证](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.1/evidence/release-v1.3.1.md#简体中文)及 [S2 虚拟机实测](https://github.com/Lukas711/Q20.DevKit/blob/v1.3.1/evidence/simulator-v1.3.0.md#简体中文)。
 
-SDK、JRE 和模拟器磁盘镜像需由用户自行合法准备。虚拟机运行 x86 调试包并使用回环诊断。快照启动后截图可能冻结，探针界面树仍可用。客体限制外网 HTTPS，虚拟 Hub 已完成合成数据调用。实际手机 Hub 入口、物理输入及联网兼容性需经真机检查。既有 Q20 真机证据来自 1.0–1.1.1，修正后的 Hub 来源正例仍待真机复验。物理设备支持目标仅为 Classic Q20 越狱 v4，原厂系统、其他机型与越狱版本未验证。
+SDK、JRE 和模拟器磁盘镜像需由用户自行合法准备。虚拟机运行 x86 调试包并使用回环诊断。快照启动后截图可能冻结，探针界面树仍可用。客体限制外网 HTTPS，虚拟 Hub 已完成合成数据调用。实际手机 Hub 入口、物理输入及联网兼容性需经真机检查。发布时既有 Q20 真机证据来自 1.0–1.1.1。2026-12-21 发布后 [V4 真机验收](evidence/device-v1.3.1.md#简体中文)已确认四种模板和修正后的 Hub 来源正例。物理设备支持目标仅为 Classic Q20 越狱 v4，原厂系统、其他机型与越狱版本未验证。

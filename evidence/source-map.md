@@ -23,7 +23,8 @@ FAILED marks a negative control. SUPERSEDED marks advice replaced by later evide
 |---|---|
 | V1 | [1.0 standard](validation-report.md#english) exported entry, QML path correction, Chinese UI tree and in-place update |
 | V2 | [1.1 network](device-v1.1.md#english) two successful HTTPS HEAD requests |
-| V3 | [1.1 hub](device-v1.1.md#english) repeat publication left one account and one message. User opened and returned from Hub. Positive 1.1.1 caller classification still awaits a phone retest |
+| V3 | [1.1 hub](device-v1.1.md#english) repeat publication left one account and one message. User opened and returned from Hub. Positive 1.1.1 caller classification was unverified at that time; see V4 |
+| V4 | [1.3.1 hardware acceptance](device-v1.3.1.md#english) all four templates, actual Hub caller positive, ordinary updates and closed diagnostic ports |
 | H1 | [1.2.0 release checks](candidate.md#english) local builds, regression and distribution |
 | H2 | [1.3.0 release checks](release-v1.3.0.md#english) repeat host tests, ARM and x86 builds, archives and examples |
 | H3 | [1.3.1 release checks](release-v1.3.1.md#english) repeat builds, distributions and Docker/Podman VM acceptance |
@@ -77,7 +78,8 @@ FAILED 标出失败对照。SUPERSEDED 标出已被后续证据取代的做法�
 |---|---|
 | V1 | [1.0 · standard](validation-report.md#简体中文) 入口导出、QML 路径纠错、中文场景树和覆盖安装 |
 | V2 | [1.1 · network](device-v1.1.md#简体中文) 两次 HTTPS HEAD 成功 |
-| V3 | [1.1 · hub](device-v1.1.md#简体中文) 重复发布后一个账户一条消息，用户从 Hub 打开并返回。1.1.1 修正调用来源分类，正例仍待真机复验 |
+| V3 | [1.1 · hub](device-v1.1.md#简体中文) 重复发布后一个账户一条消息，用户从 Hub 打开并返回。1.1.1 修正调用来源分类，当时尚无正例，后续见 V4 |
+| V4 | [1.3.1 真机验收](device-v1.3.1.md#简体中文) 四种模板、实际 Hub 来源正例及普通包更新和端口关闭 |
 | H1 | [1.2.0 · 发布验证](candidate.md#简体中文) 本地构建、回归与分发验证 |
 | H2 | [1.3.0 发布验证](release-v1.3.0.md#简体中文) 主机回归、ARM 与 x86 构建、归档和示例 |
 | H3 | [1.3.1 发布验证](release-v1.3.1.md#简体中文) 构建、分发与 Docker/Podman 运行验收 |

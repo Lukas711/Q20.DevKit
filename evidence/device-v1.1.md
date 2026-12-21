@@ -44,7 +44,7 @@ Manual confirmation and event four verified entry, match, return and pooling. Th
 
 A dotted installation suffix reproduced the old exact-match failure. In 1.1.1 HubCaller.hpp accepts a bare package or nonempty dotted suffix and rejects empty suffixes, near matches and self-tests. Updated probe 0.1.0.3 repeated two publications and accepted, rejected and accepted three routed cases with closed=1 and caller=other.
 
-C++98 regression passed. The corrected phone review ended at received=3 with only self-tests. **A positive caller=hub still requires a device retest.** The original fourth event remains a diagnostic failure despite successful user interaction.
+C++98 regression passed. The corrected phone review ended at received=3 with only self-tests. **A positive caller=hub had not been repeated at that time.** The later [V4 device acceptance](device-v1.3.1.md#english) confirmed it on v1.3.1. The original fourth event remains a diagnostic failure despite successful user interaction.
 
 #### Ordinary update
 
@@ -106,7 +106,7 @@ Q20HubCheck，org.q20devkit.hubcheck，探针 0.1.0.1。独立账户和固定 so
 
 历史 Q20 日志中的来源有安装后缀。提取旧的精确比较逻辑后，用带后缀样例复现了误判。1.1.1 的 HubCaller.hpp 接受裸包名及点分隔的非空后缀，拒绝空后缀、相近名称和自测应用。0.1.0.3 探针覆盖后重新发布两次，三轮系统路由结果依然为接受、拒绝、接受，均返回 closed=1，自测来源仍为 other。
 
-**验证边界**。来源逻辑通过 C++98 回归，程序内调用在设备上仍被正确归为 other。修复版最后一次 review 记录 received=3，仅包含三次程序内请求。修复后的 caller=hub 真机正例未复验，不能将旧版第 4 条记录改写为自动通过。此前的用户操作已完成模板功能验收。
+**验证边界**。来源逻辑通过 C++98 回归，程序内调用在设备上仍被正确归为 other。修复版最后一次 review 记录 received=3，仅包含三次程序内请求。当时修复后的 caller=hub 真机正例未复验，不能将旧版第 4 条记录改写为自动通过。后续 [V4 真机验收](device-v1.3.1.md#简体中文)已在 v1.3.1 上确认正例。此前的用户操作已完成模板功能验收。
 
 #### 普通版收尾
 

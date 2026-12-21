@@ -15,7 +15,7 @@
 | BUILD-VERIFIED | [Four ordinary examples](examples-v1.3.0.json) with increased build IDs, matching icons and notices |
 | SIMULATOR-OBSERVED | [S1](simulator.md#english) records the earlier live BB10 Classic 10.3.1.995 VM tests of the integrated workflow |
 | UNVERIFIED | A fresh live VM run on the release host. Docker is absent and the available local disk identifies a different BB10 version. The SDK and x86 builds passed |
-| UNVERIFIED | New physical Q20 tests for v1.3.0. Prior hardware observations retain their original versions and the corrected Hub caller label awaits a positive hardware retest |
+| UNVERIFIED | New physical Q20 tests for v1.3.0. Prior hardware observations retain their original versions and the corrected Hub caller label was still unverified at release; later confirmed in [V4](device-v1.3.1.md#english) |
 
 **Follow-up:** [S2](simulator-v1.3.0.md#english) records completed live acceptance on Fedora with Docker and Podman, including a smoke test of the original v1.3.0 archive and a subsequent launcher fix on main.
 
@@ -34,7 +34,7 @@ The source and Skill archives contain simulator/q20sim.py, Dockerfile, pins and 
 | BUILD-VERIFIED | [四个普通示例](examples-v1.3.0.json)的 buildId 已递增，图标与声明一致 |
 | SIMULATOR-OBSERVED | [S1](simulator.md#简体中文)保存该流程此前在 BB10 Classic 10.3.1.995 虚拟机中的实际观测 |
 | UNVERIFIED | 本轮发布主机的虚拟机重新启动验收。本机缺少 Docker，已有本地磁盘标示为其他 BB10 版本。SDK 与 x86 构建已通过 |
-| UNVERIFIED | v1.3.0 新的 Q20 真机测试。既有真机记录保留原版本，修正后的 Hub 来源正例仍待真机复验 |
+| UNVERIFIED | v1.3.0 新的 Q20 真机测试。既有真机记录保留原版本，修正后的 Hub 来源正例在本版发布时尚待复验，后续 [V4](device-v1.3.1.md#简体中文)已确认 |
 
 **后续实测**　[S2](simulator-v1.3.0.md#简体中文)记录已完成的 Fedora Docker、Podman 虚拟机运行验收，包括原始 v1.3.0 归档复验及 main 上的后续启动器修复。
 

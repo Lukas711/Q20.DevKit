@@ -39,12 +39,12 @@ Pass `--template NAME` to `new`. All four have [ordinary and diagnostic builds](
 
 | Name | What it does | Device evidence |
 |---|---|---|
-| minimal | Displays a QML label | No device test |
-| standard (default) | Calls C++ from a counter button and uses QSettings | [1.0](evidence/validation-report.md#english) loaded the Chinese scene and updated the app. Persistence after restart remains untested |
-| network | Sends an HTTPS HEAD to example.org on demand | [1.1](evidence/device-v1.1.md#english) received HTTP 200 twice with certificate verification enabled |
-| hub | Publishes a local account and message on demand | [1.1](evidence/device-v1.1.md#english) verified one entry after repeat publishing and a real Hub open and return |
+| minimal | Displays a QML label | [1.3.1 · V4](evidence/device-v1.3.1.md#english) device startup and Chinese UI tree |
+| standard (default) | Calls C++ from a counter button and uses QSettings | [1.3.1 · V4](evidence/device-v1.3.1.md#english) actual button tap and process restart persistence |
+| network | Sends an HTTPS HEAD to example.org on demand | [1.3.1 · V4](evidence/device-v1.3.1.md#english) two real HTTPS HEAD requests, HTTP 200 / Qt 0 |
+| hub | Publishes a local account and message on demand | [1.3.1 · V4](evidence/device-v1.3.1.md#english) repeat publication, three self-tests, real Hub open/return and positive caller=hub |
 
-The 1.1.1 diagnostic fix for recognizing a system Hub caller still needs a positive device retest. A successful build alone says nothing about physical input or runtime behavior.
+On 2026-12-21 [V4](evidence/device-v1.3.1.md#english) confirmed the 1.1.1 caller classification fix on a real device, and all four ordinary updates ran with diagnostic ports closed. Physical input beyond the observed button tap and other application behaviors need separate checks.
 
 ## Check in a simulator first (optional)
 

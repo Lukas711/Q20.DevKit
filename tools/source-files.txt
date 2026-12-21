@@ -35,7 +35,9 @@ evidence/build-matrix-v1.3.0.json
 evidence/build-matrix-v1.3.1.json
 evidence/build-matrix.json
 evidence/candidate.md
+evidence/device-build-matrix-v1.3.1.json
 evidence/device-v1.1.md
+evidence/device-v1.3.1.md
 evidence/examples-v1.3.0.json
 evidence/examples-v1.3.1.json
 evidence/release-v1.3.0.md

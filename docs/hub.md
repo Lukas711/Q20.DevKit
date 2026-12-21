@@ -12,7 +12,7 @@ Use bb::platform::Notification for sound or vibration. Use UDS for Hub accounts,
 
 templates/hub supplies a local account, one stable item and a VIEW card. Publishing leaves a persistent account and entry without automatic deletion. Obtain consent for that write. The template sends no messages, operates no real accounts and implements no reply, read, delete or background service.
 
-On Q20 v4, [V3](../evidence/device-v1.1.md#english) confirmed one account, one Local demo, open and return after publishing twice. The caller label is diagnostic only. See [caller retest](acceptance.md#english).
+On Q20 v4, [V3](../evidence/device-v1.1.md#english) confirmed one account, one Local demo, open and return after publishing twice. [V4](../evidence/device-v1.3.1.md#english) later confirmed the real system Hub caller=hub on v1.3.1 after three programmatic calls with caller=other. The caller label is diagnostic only. See [caller retest](acceptance.md#english).
 
 ### Implementation and checks (C1, C2, V3)
 
@@ -51,7 +51,7 @@ Zalo10 informed the MIME and pim URI fix. BlackBerry examples informed notificat
 
 模板 hub 提供本地测试账户、一个固定条目和 VIEW 卡片。源码在 templates/hub/。点击发布按钮会建立持久测试账户与条目，未提供自动删除。仅在用户接受该影响并允许写入时使用。模板不发送消息、不代操作真实账户，也没有实现回复、已读、删除或后台服务。
 
-Q20 v4 模板实测见 [V3](../evidence/device-v1.1.md#简体中文)。连续发布两次后，用户在 Hub 确认一个账户、一条 Local demo，打开和返回均成功。探针的 caller 仅用于区分测试入口，不赋予访问权限。来源格式兼容见 [复验说明](acceptance.md#简体中文)。
+Q20 v4 模板实测见 [V3](../evidence/device-v1.1.md#简体中文)。连续发布两次后，用户在 Hub 确认一个账户、一条 Local demo，打开和返回均成功。[V4](../evidence/device-v1.3.1.md#简体中文)随后在 v1.3.1 真机确认三轮程序内调用 caller=other，实际 Hub 入口 caller=hub。探针的 caller 仅用于区分测试入口，不赋予访问权限。来源格式兼容见 [复验说明](acceptance.md#简体中文)。
 
 ### 最短闭环（C1、C2、V3）
 

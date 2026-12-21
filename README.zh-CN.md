@@ -39,12 +39,12 @@ cd ../TapBook
 
 | 模板 | 功能 | 真机证据 |
 |---|---|---|
-| minimal | 纯 QML 文本页面 | 无真机记录 |
-| standard（默认） | 按钮调用 C++ 计数并用 QSettings 保存 | [1.0](evidence/validation-report.md#简体中文) 中文场景和覆盖安装，重启后持久化待验 |
-| network | 按需向 example.org 发 HTTPS HEAD | [1.1](evidence/device-v1.1.md#简体中文) 开启证书校验，两次 HTTP 200 |
-| hub | 按需创建本地账户和消息 | [1.1](evidence/device-v1.1.md#简体中文) 重复发布仍为一条，从系统 Hub 打开并返回 |
+| minimal | 纯 QML 文本页面 | [1.3.1 · V4](evidence/device-v1.3.1.md#简体中文) 启动及中文界面树 |
+| standard（默认） | 按钮调用 C++ 计数并用 QSettings 保存 | [1.3.1 · V4](evidence/device-v1.3.1.md#简体中文) 实际点击、进程重启持久化 |
+| network | 按需向 example.org 发 HTTPS HEAD | [1.3.1 · V4](evidence/device-v1.3.1.md#简体中文) 两次真实 HTTPS HEAD，HTTP 200 / Qt 0 |
+| hub | 按需创建本地账户和消息 | [1.3.1 · V4](evidence/device-v1.3.1.md#简体中文) 重复发布、三轮自测、真实 Hub 打开返回、caller=hub 正例 |
 
-1.1.1 修正探针识别 Hub 调用来源的逻辑，仍待真机正例复验。物理键盘、焦点及运行时行为应在具体应用中另行确认。
+2026-12-21 的 [V4](evidence/device-v1.3.1.md#简体中文) 真机正例确认了 1.1.1 来源分类修复。四个普通包覆盖更新后均运行，诊断端口关闭。其他物理输入、焦点及运行时行为应在具体应用中另行确认。
 
 ## 先在模拟器里预检（可选）
 
