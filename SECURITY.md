@@ -12,7 +12,7 @@ Probe builds listen on all interfaces over plaintext HTTP. The temporary key is 
 
 For a sensitive report, use a private maintainer channel if available. If none is available, request a private contact without describing the issue publicly. Send a minimal sanitized reproduction with the kit version and affected template. Do not send credentials.
 
-The optional simulator workflow binds every forwarded service to `127.0.0.1` only. The simulator image's telnet uses a fixed developer account, its qconn debug agent and deploy endpoint are unauthenticated, and the QMP socket and VNC endpoint grant full control of the VM. Keep them on loopback, avoid shared multi-user hosts and stop the VM when finished. `setup` verifies downloaded runtime archives by SHA-256 and applies a one-byte compatibility patch to the downloaded QEMU binary. Simulator runs use synthetic data like device tests. Keep `build/sim/`, `Q20_SIM_HOME`, VMDKs and snapshots private. Docker uses host networking. The guest has restricted outbound traffic, while initial setup can download runtime dependencies. Review [setup](docs/simulator.md#english).
+The optional simulator workflow binds every forwarded service to `127.0.0.1` only. The simulator image's telnet uses a fixed developer account, its qconn debug agent and deploy endpoint are unauthenticated, and the QMP socket and VNC endpoint grant full control of the VM. Keep them on loopback, avoid shared multi-user hosts and stop the VM when finished. `setup` verifies downloaded runtime archives by SHA-256 and applies a one-byte compatibility patch to the downloaded QEMU binary. Simulator runs use synthetic data like device tests. Keep `build/sim/`, `Q20_SIM_HOME`, VMDKs and snapshots private. Docker uses host networking. Guest outbound traffic is restricted by default; setting `Q20_SIM_NET=open` lets the guest reach external networks through the host while forwards stay on loopback, so enable it only when needed. Initial setup can download runtime dependencies. Review [setup](docs/simulator.md#english).
 
 ## 简体中文
 
@@ -24,4 +24,4 @@ The optional simulator workflow binds every forwarded service to `127.0.0.1` onl
 
 敏感问题请通过私密渠道联系维护者。没有渠道时只公开询问联系方法。提供最短脱敏复现、工具包版本及受影响模板，不附凭据。
 
-[模拟器](docs/simulator.md#简体中文)使用 Docker 主机网络，转发服务仅绑定 `127.0.0.1`。客体 telnet 使用固定开发账户，qconn 和部署端点缺少认证，QMP 套接字与 VNC 能完全控制虚拟机。保持回环绑定，避免多人共享主机，用完及时 stop。客体限制外网，首次 setup 可能联网下载运行依赖，对 QEMU 和 DXVK 校验 SHA-256 并为 QEMU 应用单字节兼容修补。使用合成数据。`build/sim/`、`Q20_SIM_HOME`、VMDK 和快照均须保密。
+[模拟器](docs/simulator.md#简体中文)使用 Docker 主机网络，转发服务仅绑定 `127.0.0.1`。客体 telnet 使用固定开发账户，qconn 和部署端点缺少认证，QMP 套接字与 VNC 能完全控制虚拟机。保持回环绑定，避免多人共享主机，用完及时 stop。客体默认限制外网；仅在需要时设置 `Q20_SIM_NET=open` 放开客体通过宿主机出站（转发端口仍仅限回环）。首次 setup 可能联网下载运行依赖，对 QEMU 和 DXVK 校验 SHA-256 并为 QEMU 应用单字节兼容修补。使用合成数据。`build/sim/`、`Q20_SIM_HOME`、VMDK 和快照均须保密。

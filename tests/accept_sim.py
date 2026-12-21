@@ -1,6 +1,7 @@
 """Run template acceptance against a ready, loopback-only BB10 simulator.
 
 Run in a generated project's root after q20sim.py run --probe.
+The network case expects restricted failure by default and two successful requests when the VM was started with Q20_SIM_NET=open.
 The hub case writes synthetic guest data; restore a clean snapshot afterwards.
 """
 import argparse
@@ -77,13 +78,17 @@ def main():
             require(time.monotonic() < end, "Counter did not increment")
             time.sleep(.2)
     elif case == "network":
-        number = int(c.get("/state")["network.started"]) + 1
-        c.command("demo.click")
-        state = c.wait(lambda s: s.get("network.finished") == str(number), 60)
-        require(int(state["network.roots"]) > 0 and state["network.http"] == "0"
-                and state["network.qt"] != "0", "Expected restricted guest network failure")
-        require(c.ui()[0]["text"] == "HTTP 0 / Qt " + state["network.qt"], "Network UI mismatch")
-        print(json.dumps({"network": state, "label": c.ui()[0]["text"]}, ensure_ascii=False))
+        net = sim["read_state"]().get("net", "restricted")
+        if net == "open":
+            demo["network"](c)
+        else:
+            number = int(c.get("/state")["network.started"]) + 1
+            c.command("demo.click")
+            state = c.wait(lambda s: s.get("network.finished") == str(number), 60)
+            require(int(state["network.roots"]) > 0 and state["network.http"] == "0"
+                    and state["network.qt"] != "0", "Expected restricted guest network failure")
+            require(c.ui()[0]["text"] == "HTTP 0 / Qt " + state["network.qt"], "Network UI mismatch")
+            print(json.dumps({"network": state, "label": c.ui()[0]["text"]}, ensure_ascii=False))
     else:
         demo["hub"](c)
     print(json.dumps({"case": case, "evidence": "SIMULATOR-OBSERVED", "passed": True}))

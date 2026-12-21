@@ -49,6 +49,7 @@ evidence/sim-build-matrix-v1.3.0.json
 evidence/sim-build-matrix-v1.3.1.json
 evidence/sim-build-matrix-v1.3.2.json
 evidence/simulator-v1.3.0.md
+evidence/simulator-v1.3.2.md
 evidence/simulator.md
 evidence/source-map.md
 evidence/validation-report.md

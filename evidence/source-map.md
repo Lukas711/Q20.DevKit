@@ -31,6 +31,7 @@ FAILED marks a negative control. SUPERSEDED marks advice replaced by later evide
 | H4 | [1.3.2 release checks](release-v1.3.2.md#english) refreshed builds, distributions, VM regression and incorporated V4 hardware evidence |
 | S1 | [Simulator workflow (included in 1.3.0)](simulator.md#english) Classic 720 × 720 x86 probes, injected input, snapshots and failure cases |
 | S2 | [1.3.0 live simulator acceptance](simulator-v1.3.0.md#english) Fedora Docker and Podman KVM, template and snapshot tests |
+| S3 | [Open guest networking and Hub tap (unreleased)](simulator-v1.3.2.md#english) open guest networking, HTTPS HEAD and system Hub tap in the TCG simulator |
 
 ### Historical observations
 
@@ -87,6 +88,7 @@ FAILED 标出失败对照。SUPERSEDED 标出已被后续证据取代的做法�
 | H4 | [1.3.2 发布验证](release-v1.3.2.md#简体中文) 构建、分发和虚拟机回归及纳入 V4 真机证据 |
 | S1 | [1.3.0 收录 · 模拟器](simulator.md#简体中文) 模板的 x86 调试版在 Classic 720×720 模拟器运行，含探针、输入注入、快照与失败对照 |
 | S2 | [1.3.0 虚拟机运行验收](simulator-v1.3.0.md#简体中文) Fedora Docker 与 Podman KVM、模板和快照实测 |
+| S3 | [开放客体外网与 Hub 点击（未发布）](simulator-v1.3.2.md#简体中文) TCG 模拟器内的开放客体外网、HTTPS HEAD 与真实系统 Hub 点击返回 |
 
 ### HISTORICAL · 历史经验
 

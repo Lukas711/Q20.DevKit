@@ -39,7 +39,7 @@ Start with the most discriminating check. See the [evidence map](../evidence/sou
 | Hub actions missing after reinstall | Register actions before update. Accounts still try update first | C2, SUPERSEDED |
 | Notification InvalidRequest 2 or no vibration | Check post_notification and OS/app policy. Verify physical feedback independently | C2 |
 
-### Simulator (S1, S2)
+### Simulator (S1, S2, S3)
 
 See [setup](../docs/simulator.md#english) and [measurements](../evidence/simulator.md#english). These checks concern the guest only.
 
@@ -52,16 +52,17 @@ See [setup](../docs/simulator.md#english) and [measurements](../evidence/simulat
 | Runlevel 2 bbio hangs, peer not authenticated | -cpu max halted the kernel and -smp 2 crashed early. Keep -accel tcg -cpu Nehalem -smp 1 |
 | Wrong model or 1280 × 768 | The five-second menu near 33 s defaulted to another profile. Read VGA via pmemsave and select 5. Confirm Classic [720x720] with wait |
 | Early NoHttpResponseException or peer not authenticated | dtm-up.sh can lag startup by minutes. Inspect status and repeat wait for listDeviceInfo |
-| No address or Slirp Failed to send packet | Use setup for the PCnet BCR18.DWIO fix and keep restrict=on |
+| No address or Slirp Failed to send packet | Use setup for the PCnet BCR18.DWIO fix; `restrict=on` remains the default. The packet error was not reproduced in the S3 open boot (cause unconfirmed) |
 | savevm reports no VMDK live migration | setup converts the base to qcow2. Save snapshots on the overlay |
 | Frozen screenshot after snapshot boot | Host DXVK/SVGA3D surfaces were lost. Use state and ui. Cold boot and keep running for live frames |
-| First install unconfirmed with rc=0 | Read build/sim/deploy.log. One full fallback ended at Processing with no result token and no installation. Retry deploy once after inspection, checking the final result and running probe |
+| First install unconfirmed (`rc=0` or `rc=2`) | Read build/sim/deploy.log. Observed fallbacks ended at Processing with `rc=0` and no result token (not installed) or `rc=2` with `Error: unable to find result reply` (rerun reported all files in sync). Retry deploy once after inspection, checking the final result and running probe |
 | Install succeeded but isAppRunning=false | Inspect any first-run permission prompt. Only after confirming its meaning and location, use `tap 408 690 --frame` and launch |
 | x86 rejects -mthumb | The SDK release branch is ARM-only. Use make -j4 debug for Qnx/Elf |
 | shell never returns | Guest devuser lacks printf, head and id. Delimit with shell echo |
 | curl or openssl handshake fails | Guest deploy supports TLS 1.0 only. Use the SDK Java blackberry-deploy |
 | VM probe 403 | Another app may own 9099. Check the project, build/sim/probe.key and app port. Restore a clean snapshot if appropriate |
-| External HTTPS fails | Guest egress is restricted. Use authorized hardware for endpoint checks |
+| `state --card` resets right after `hub.open` or a Hub tap | The card process takes several seconds to start under TCG (~7–16 s in S3). Retry `state --card` |
+| External HTTPS fails | Guest egress is restricted by default. For a simulator check, cold boot a dedicated `Q20_SIM_HOME` with `Q20_SIM_NET=open` (restricted snapshots lack gateway and DNS). Endpoint acceptance still needs authorized hardware (S3) |
 
 ### Scope
 
@@ -104,7 +105,7 @@ Headless services lack standalone v4 evidence. Historical run_when_backgrounded 
 | Hub 重装后动作不见 | 动作优先 register、失败再 update。账户仍先 update | SUPERSEDED，C2 |
 | 通知 InvalidRequest 2 或无振动 | 检查 post_notification、系统和应用通知策略，独立验证物理效果 | C2 |
 
-### 模拟器（S1、S2）
+### 模拟器（S1、S2、S3）
 
 | 症状 | 优先检查与修复 | 验证与证据 |
 |---|---|---|
@@ -115,16 +116,17 @@ Headless services lack standalone v4 evidence. Historical run_when_backgrounded 
 | Runlevel 2 `bbio` 后停住且部署报 `peer not authenticated` | 勿用 `-cpu max`（内核 Halt）；勿用 `-smp 2`（早期崩溃）。改用 `-accel tcg -cpu Nehalem -smp 1` | [模拟器](../docs/simulator.md#简体中文)，S1，FAILED |
 | `modelname` 不是 Classic / 启动成 1280×768 | 错过启动 33 s 处的 5 s 菜单窗口。通过 `pmemsave` 读 VGA 文本缓冲并选择菜单 `5` | `wait` 校验 `Classic [720x720]`，S1 |
 | 启动后不久 `NoHttpResponseException` 或 `peer not authenticated` | `Startup Completed` 后仍需等待数分钟待 `dtm-up.sh` 就绪。重复执行 `wait` 轮询 `-listDeviceInfo` | S1 |
-| 网卡无地址或 Slirp `Failed to send packet` | 对 `qemu-system-x86_64` 应用 1 字节 PCnet `BCR18.DWIO` 兼容性修补，并在 `-netdev user` 加 `restrict=on` | [模拟器](../docs/simulator.md#简体中文)，S1 |
+| 网卡无地址或 Slirp `Failed to send packet` | 对 `qemu-system-x86_64` 应用 1 字节 PCnet `BCR18.DWIO` 兼容性修补；默认保留 `restrict=on`（S3 开放外网冷启动未复现该 Slirp 报错，早期根因未确认） | [模拟器](../docs/simulator.md#简体中文)，S1、S3 |
 | `savevm` 报 vmdk 不支持 live migration | 将 VMDK 基础盘转换为 qcow2 后再在其叠加盘上保存快照 | `setup` 自动转换，S1 |
 | 快照启动后截图不变 | `qemu-vmvga` 冷启动 `-loadvm` 不恢复宿主机 DXVK/SVGA3D 表面。改用 `state`/`ui` 检查；视觉截屏需冷启动并保持 VM 常驻 | S1 |
-| 首次 `deploy` 报 `installApp 未确认成功 (rc=0)` | 查 `build/sim/deploy.log`。已捕获一例回退完整包后 `Processing` 完毕无 `result::` 行并以 `rc=0` 静默退出（应用未安装）；重跑一次 `deploy` 可完成安装。新版工具已允许回退产生多条 `result::` 行并取最后一条校验 | S1 |
+| 首次 `deploy` 报 `installApp 未确认成功`（`rc=0` 或 `rc=2`） | 查 `build/sim/deploy.log`。已捕获 `rc=0` 无 `result::` 行静默退出（未安装）与 `rc=2` 报 `Error: unable to find result reply`（重跑见 `All files already in sync`）。检查后重跑一次 `deploy`，并核对最终回执与运行探针 | S1、S3 |
 | `install` success 但 `isAppRunning=false` 且无日志 | 首次启动可能弹出权限对话框。核对权限、授权及坐标后才可执行 `tap 408 690 --frame`，再 `launch` | S1 |
 | x86 构建报 `unrecognized command line option '-mthumb'` | SDK 的 `cascades10.prf` release 配置仅限 ARM。改用 `make -j4 debug` 构建 `Qnx/Elf` 调试版 | S1 |
 | `shell` 命令卡住不返回 | 客体 `devuser` 缺少 `printf`/`head`/`id`。使用内置 `echo` 输出分隔标记 | S1 |
 | `curl`/`openssl` 连部署端口握手失败 | 客体部署端口仅支持 TLS 1.0。使用 SDK 随附的 Java 版 `blackberry-deploy` | S1 |
 | 模拟器探针 403 | 其他应用可能占用 9099，检查工程、build/sim/probe.key 和端口，必要时恢复干净快照 | S1 |
-| 外部 HTTPS 失败 | 客体限制外网，端点需获准后在真机验证 | S1 |
+| `hub.open` 或点击 Hub 后 `state --card` 报 `Connection reset by peer` | TCG 下卡片进程启动需数秒（S3 实测约 7–16 s），重试 `state --card` 即可 | S3 |
+| 外部 HTTPS 失败 | 客体默认限制外网。模拟器联网检查需在独立 `Q20_SIM_HOME` 用 `Q20_SIM_NET=open` 冷启动（受限快照没有网关与 DNS）。端点验收仍需获准后在真机完成 | S1、S3 |
 
 ### 为什么不提供某些模板
 
